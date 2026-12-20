@@ -2,7 +2,7 @@
 
 Plan your first private server with a coding assistant. Start with a personal AI assistant, a workflow automation tool, or just the server. You can skip domains and email entirely.
 
-**Experimental · local onboarding and guided Oracle setup.** Planning requires no account or payment. For setup, you operate the Oracle console. StackMate records your answers locally. It does not query Oracle, create servers, change DNS, install applications or run backups.
+**Experimental · dedicated test servers only.** Planning and generating files are local. You operate the Oracle console. Separate scripts in the generated bundle can change a real server, run containers and stop them temporarily for backups. Read the operator guide before using them. No live deployment is certified yet.
 
 ## Start or resume
 
@@ -28,14 +28,28 @@ After selecting Oracle and finishing onboarding, open the [walkthrough](docs/ora
 
 The calculator proposes a conservative A1 profile from remaining allowances. A paused check needs review. Existing servers are left untouched. Setup ends at owner-confirmed SSH login.
 
+## Prepare a private deployment
+
+After owner-confirmed SSH verification, choose an unused local output directory. Example:
+
+```sh
+python3 stackmate.py bundle ~/stackmate-trial --app hermes --app kuma
+```
+
+Omit apps for a base host. Add `--app` for each selected service: `hermes`, `n8n`, `homepage`, `kuma`, `beszel` or `portainer`. Portainer can administer the entire host. The default exposes no public web service. The optional `--hook hooks.example.org/inbox` requires n8n and an existing active Cloudflare zone selected for public use. It prepares a route for one POST endpoint. It never creates DNS records.
+
+Review the [operator guide](docs/operations.md) before transfer. A local preview with a recent Docker Compose plugin is `docker compose -f ~/stackmate-trial/compose.json config --no-env-resolution --quiet`. On the dedicated target use `python3 ops.py status` to resume. Do not run target scripts on your workstation.
+
 ## Guides
 
 - [What services do I need?](docs/services.md)
 - [Domain, Cloudflare and custom email](docs/domain-mail.md)
 - [Choosing backup storage](docs/backups.md)
+- [Optional Playwright MCP examples](integrations/README.md)
+- [Test and release checklist](docs/validation.md)
 
 ## Roadmap
 
-Next: private access, Docker Compose, monitoring, tested recovery and isolated app deployments. Public endpoints are optional. No provider integration is stable yet. Release requires security review and end-to-end tests with all three assistants.
+The target bundle covers SSH hardening, Tailscale, Docker, optional services, a scoped webhook, monitoring, recovery drills and handover. No provider integration is stable yet. Release requires security review and end-to-end tests with all three assistants.
 
 Run local tests with `python3 -m unittest discover -s tests`. Use synthetic examples only. [MIT license](LICENSE).

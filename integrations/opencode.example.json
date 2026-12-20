@@ -1,0 +1,9 @@
+{
+  "mcp": {
+    "stackmate-browser": {
+      "type": "local",
+      "command": ["npx", "--yes", "@playwright/mcp@0.0.88", "--isolated"],
+      "enabled": true
+    }
+  }
+}

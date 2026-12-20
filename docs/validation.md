@@ -1,0 +1,25 @@
+# Release checks
+
+Local tests use generated data. Run from the repository root. No account or Docker daemon is needed for schema validation. Install a current Compose plugin and Restic to run all tests. Inspect skips.
+
+```sh
+python3 -m unittest discover -s tests -v
+shellcheck server/host.sh
+systemd-analyze --recursive-errors=no verify server/stackmate@.service server/stackmate@*.timer
+```
+
+Optional network check: `python3 check_images.py` requests only the public image names and release tags from Docker Hub. Pin changes need review. A manifest is not evidence that the container starts.
+
+## Before public release
+
+Record the release commit, platform versions, observed result and unresolved issues for each run. Use disposable fixtures only. Never attach logs with account identifiers or secrets.
+
+- [ ] With Claude Code, OpenCode and Codex separately: start in the owner's language, verify one question per turn, pause, switch clients and resume. Test optional isolated browser guidance without entering private fields.
+- [ ] On a real eligible account verify home region and quotas, no trial-credit dependence, no duplicate resources, final billing estimate and actual billing after testing. Test the no-capacity and unclear-cost stops with fixtures only.
+- [ ] Use a disposable ARM64 Ubuntu host. Confirm independent recovery, key-only SSH before and after reload, restricted Tailscale policy and new login after removing the temporary OCI rule. Verify again after reboot.
+- [ ] Check actual disk and memory under load. Confirm private-only ports, metadata isolation, application setup and persistence. Test both ARM profiles separately. Confirm the configured backup covers all stateful paths.
+- [ ] Exercise one authenticated webhook using a dedicated test domain, verify rejection of wrong methods, paths and absent authentication. Confirm existing mail and web services are unaffected. Disable the test route.
+- [ ] Test the chosen external repository with a synthetic record. Simulate unavailable storage, verify restart behavior, integrity checks and restoration onto an isolated fresh machine. Confirm alerts for downtime, a missed backup and recovery.
+- [ ] Rehearse a single-service upgrade and rollback, including a schema migration. Review privileged components, owner consent, dependencies, privacy, licensing and repository history before publication.
+
+Treat unmet checks as open. A generated report or user selection cannot mark the release stable.

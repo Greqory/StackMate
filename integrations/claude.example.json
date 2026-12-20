@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "stackmate-browser": {
+      "command": "npx",
+      "args": ["--yes", "@playwright/mcp@0.0.88", "--isolated"]
+    }
+  }
+}

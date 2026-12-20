@@ -1,0 +1,11 @@
+[Unit]
+Description=StackMate %i
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/stackmate
+UMask=0077
+ExecStart=/usr/bin/python3 /opt/stackmate/ops.py %i
+TimeoutStartSec=6h

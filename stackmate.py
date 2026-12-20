@@ -1,4 +1,4 @@
-"""Local planning and Oracle walkthrough. No network access or external dependencies."""
+"""Local planning, Oracle walkthrough and bundle generation. No network access."""
 import argparse
 import json
 import os
@@ -6,6 +6,7 @@ from pathlib import Path
 import tempfile
 
 import oracle_phase
+import bundle
 
 
 def questions(a):
@@ -172,10 +173,16 @@ if __name__ == '__main__':
     actions.add_parser('status')
     actions.add_parser('back')
     actions.add_parser('answer').add_argument('choice')
+    export = commands.add_parser('bundle', help='Prepare files locally, without deploying')
+    export.add_argument('directory')
+    export.add_argument('--app', action='append', default=[], choices=sorted(bundle.APPS))
+    export.add_argument('--hook', metavar='SUBDOMAIN/SLUG')
     args = parser.parse_args()
     try:
         path = Path.home() / '.stackmate' / 'state.json'
-        if args.command == 'oracle':
+        if args.command == 'bundle':
+            bundle.render(load(path), args.directory, args.app, args.hook)
+        elif args.command == 'oracle':
             oracle(path, args.action, getattr(args, 'choice', None))
         else:
             run(path, args.command, getattr(args, 'choice', None))
