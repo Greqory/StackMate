@@ -1,4 +1,8 @@
-# v0.1.0-beta.2 · Start from a link
+# v0.1.0-beta.3 · Optional provider checks
+
+Use Cloudflare `cf` and Oracle OCI CLI for consented login checks, with an optional Oracle home-region lookup. The checks never store account responses in the plan. Dashboard confirmation remains available. No automatic provisioning, DNS changes, global agent setup or authenticated browser automation. See [provider scope and test limits](docs/providers.md).
+
+## v0.1.0-beta.2 · Start from a link
 
 Copy the README prompt into your coding assistant. Start online from any folder. No Git or manual clone required. When saving progress, the assistant prepares a checked local copy and pins it for future sessions. Existing checkouts continue to work. Python 3.9+ is required for local commands.
 

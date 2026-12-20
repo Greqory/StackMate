@@ -1,6 +1,6 @@
 # Your first Oracle server
 
-Use this with `python3 stackmate.py oracle status`. The assistant explains one step at a time. You work in the console yourself. Pause at any time by closing the session. Progress records what you reported; it cannot detect changes in your account.
+Use this with `python3 stackmate.py oracle status`. After signup, prefer the [optional OCI session and region checks](providers.md#oracle) for those two facts. You confirm other evidence in the console. Progress records what you reported; it cannot detect later changes in your account.
 
 ## 1. Choose the home region before you sign up
 

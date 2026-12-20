@@ -20,4 +20,4 @@ Start from any folder. No Git or domain needed. When it's time to save progress,
 
 **Beta:** No live Oracle deployment has been verified yet. Start with disposable data. You control sign-ins, spending and server changes. Never paste secrets into chat.
 
-[Setup & MCP](docs/start.md) · [Apps](docs/services.md) · [Checks](docs/checks.md) · [Release notes](CHANGELOG.md) · [MIT](LICENSE)
+[Setup & MCP](docs/start.md) · [Cloudflare & Oracle CLI](docs/providers.md) · [Apps](docs/services.md) · [Checks](docs/checks.md) · [Release notes](CHANGELOG.md) · [MIT](LICENSE)

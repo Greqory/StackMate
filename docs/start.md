@@ -13,7 +13,7 @@ Keep the user's current project untouched. Never clone into it. Use Python 3.9+ 
 
 ## Local commands
 
-After initial setup planning works offline. `python3 stackmate.py` runs the English questionnaire directly. Enter a choice or press Enter to pause. One local plan per OS user is stored at `~/.stackmate/state.json`. Switch assistants on that machine to resume.
+After initial setup planning works offline. [Provider checks](providers.md) are optional and use the official Cloudflare and Oracle CLIs after consent. `python3 stackmate.py` runs the English questionnaire directly. Enter a choice or press Enter to pause. One local plan per OS user is stored at `~/.stackmate/state.json`. Switch assistants on that machine to resume.
 
 | Command after `python3 stackmate.py` | Result |
 | --- | --- |

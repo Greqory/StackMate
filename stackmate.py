@@ -1,4 +1,4 @@
-"""Local planning, Oracle walkthrough and bundle generation. No network access."""
+"""Local planning and bundle generation, with optional online checks."""
 import argparse
 import json
 import os
@@ -170,6 +170,10 @@ def oracle(path, action, choice=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command')
+    provider = commands.add_parser('provider', help='Check an existing dedicated login online')
+    provider.add_argument('name', choices=['cloudflare', 'oracle'])
+    provider.add_argument('--temporary', action='store_true', help='Allow npx or uvx to run a pinned CLI')
+    provider.add_argument('--home-region', action='store_true', help='Also request the Oracle home region')
     for action in ('maintenance', 'security-check'):
         check = commands.add_parser(action, help='Read-only assessment; no automatic changes')
         check.add_argument('--bundle', metavar='DIRECTORY')
@@ -189,7 +193,12 @@ if __name__ == '__main__':
     args = parser.parse_args()
     try:
         path = Path.home() / '.stackmate' / 'state.json'
-        if args.command in ('maintenance', 'security-check'):
+        if args.command == 'provider':
+            import providers
+            ok, message = providers.check(args.name, args.temporary, args.home_region)
+            print(message)
+            raise SystemExit(0 if ok else 2)
+        elif args.command in ('maintenance', 'security-check'):
             import maintenance
             raise SystemExit(maintenance.run(args))
         elif args.command == 'bundle':
