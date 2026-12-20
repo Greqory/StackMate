@@ -1,4 +1,4 @@
-# Use StackMate with an existing Docker server
+# Use StackMate with an existing server
 
 Tell your assistant:
 
@@ -8,7 +8,22 @@ Ask which services to include. Show me a read-only preview first.
 Do not install, restart, expose or reconfigure anything.
 ```
 
-This path leaves the server under its current management. It creates no deployment plan, Docker project, service, SSH key, agent or Terraform state on the host. Existing onboarding answers and cloud settings are untouched. It works with the standard Linux Docker socket and Python 3.9+. Rootless sockets, Podman, Kubernetes, non-containerized services and live provider configuration are outside this version.
+Start with the service you want to understand. Confirm the intended server and how that service runs. A single server can use both systemd and Docker. Review each service through its own manager. If the manager or name is unknown, ask the owner and pause. Do not search the host or install anything.
+
+## Linux services managed by systemd
+
+This is a guided check. It needs no Docker, Python or StackMate installation on the server. Ask for approval before connecting to the owner-selected host and reading the status of the exact named service. Use an existing trusted connection without elevation, or let the owner run the commands privately. For example, if the owner explicitly selects `nginx.service`:
+
+```sh
+systemctl is-active nginx.service
+systemctl is-enabled nginx.service
+```
+
+Only use a confirmed literal `.service` name. No patterns, listing, logs or configuration dumps. Explain the current state and startup setting separately. A running service can be disabled at boot; a static unit may start through another unit. Neither result proves the application works. Report missing access or ambiguous results as unknown. Never start, restart or enable anything. Summarize in chat; these results are not stored in the Docker inventory.
+
+## Docker inventory
+
+The optional collector requires the standard Linux Docker socket and Python 3.9+. It leaves existing onboarding answers and cloud settings untouched. Rootless sockets, Podman, Kubernetes and live provider configuration are outside this version.
 
 ## What the assistant asks
 

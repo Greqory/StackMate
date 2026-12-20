@@ -1,6 +1,6 @@
 # StackMate
 
-Set up your first private server or get a clearer picture of the Docker services you already run.
+Set up your first private server or review the services you already run.
 
 **Pick the prompt that fits and paste it into Claude Code, OpenCode or Codex.** Start from any folder, in your own language. No Git required.
 
@@ -20,23 +20,25 @@ Ask before installing software, accessing accounts or changing anything on a ser
 
 No domain needed. Say **“Continue”** to pick up where you left off. [How onboarding works](docs/onboarding.md) · [Try your first app](docs/clients.md)
 
-## 2. I already run a Docker server
+<a id="2-i-already-run-a-docker-server"></a>
 
-Keep your existing setup. Choose a few containers, such as Portainer, Traefik or Cloudflare Tunnel. StackMate summarizes their status and restart settings, flags open questions and can compare two snapshots later.
+## 2. I already run a server
+
+Keep your setup as it is. Pick a service you care about, like a web server or a Cloudflare Tunnel. Your assistant will help you check whether it’s running and explain what still needs attention.
 
 ```text
-I already run a Docker server. Please read AGENTS.md at
+I already run a server. Please read AGENTS.md at
 https://github.com/Greqory/StackMate and follow Existing Infrastructure Adoption.
 
 Use my language and ask one question at a time. Let me choose the server
-and the exact containers to review. Get my approval before connecting.
+and services to review. Get my approval before connecting.
 Keep it read-only. Don't install, restart or reconfigure anything on the server.
 
 Tell me what you verified, what's still unknown and what I should check first.
 Ask before saving a private inventory on my computer.
 ```
 
-The first review needs Python 3.9+ and authorized access to the server's standard Linux Docker socket. Later checks use the saved snapshot offline. [What gets recorded](docs/adoption.md) · [Review a snapshot](docs/checks.md)
+**Linux services:** Check a named systemd service with your assistant. **Docker:** You can also save a private inventory and compare snapshots offline. [How the review works](docs/adoption.md)
 
 ## What to ask next
 

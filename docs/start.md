@@ -1,6 +1,6 @@
 # Start or resume
 
-Already running Docker? Say “I already have a server. Help me document it without changing anything.” Follow [read-only adoption](adoption.md). It uses its own local profiles and skips provisioning.
+Already running a server? Say “Help me review my existing services without changing anything.” Follow [read-only adoption](adoption.md) and skip provisioning.
 
 Copy the [README prompt](../README.md) into Claude Code, OpenCode or Codex from any folder. One assistant at a time. The optional [Playwright MCP examples](../integrations/README.md) are for public help pages only. You handle sign-in and confirmations privately.
 

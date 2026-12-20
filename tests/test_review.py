@@ -67,5 +67,8 @@ class ReviewTests(unittest.TestCase):
                 self.assertIn(item, prompt)
             self.assertNotRegex(prompt.lower(), r'clone|download|v\d+\.')
         self.assertIn('onboarding', setup)
+        self.assertIn('## 2. I already run a server', Path('README.md').read_text())
+        self.assertTrue(adoption.strip().startswith('I already run a server.'))
+        self.assertNotIn('containers', adoption.lower())
         for item in ['Existing Infrastructure Adoption', 'read-only', 'approval before connecting', 'Ask before saving']:
             self.assertIn(item, adoption)
