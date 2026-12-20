@@ -1,4 +1,10 @@
-# v0.1.0-beta.1 · First public beta
+# v0.1.0-beta.2 · Start from a link
+
+Copy the README prompt into your coding assistant. Start online from any folder. No Git or manual clone required. When saving progress, the assistant prepares a checked local copy and pins it for future sessions. Existing checkouts continue to work. Python 3.9+ is required for local commands.
+
+Actions are disabled. Tests run locally. Runtime changes still need owner approval. Live provider and client checks remain open; begin with disposable data.
+
+## v0.1.0-beta.1 · First public beta
 
 Open the StackMate folder in Claude Code, OpenCode or Codex and say **“Start StackMate”**. Resume in your language, one question at a time.
 

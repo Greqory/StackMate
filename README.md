@@ -5,15 +5,13 @@ Set up a private server with your coding assistant, one decision at a time.
 **Copy this into Claude Code, OpenCode or Codex:**
 
 ```text
-Help me get started with https://github.com/Greqory/StackMate.
-Clone release v0.1.0-beta.1 into a new StackMate folder in the current workspace.
-If StackMate is already here, verify the repository and reuse it without overwriting anything.
-Open the folder, read AGENTS.md and start or resume onboarding now.
-Use my language, keep it short and ask one question at a time.
-Ask before installing anything, spending money or changing a server.
+Visit https://github.com/Greqory/StackMate and read AGENTS.md online.
+Start or resume onboarding in my language. Handle the technical steps for me.
+Keep it short and ask one question at a time.
+Ask before installing software, spending money or changing my server.
 ```
 
-Your agent needs Git and Python 3.9+. No domain needed. Already in the folder? Say **“Let's fucking go!”** to start or **“Continue”** to resume.
+Start from any folder. No Git or domain needed. When it's time to save progress, your agent uses Python 3.9+ and a checked release in `~/.stackmate/`. Say **“Continue”** to resume.
 
 | Say | Get |
 | --- | --- |

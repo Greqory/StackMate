@@ -60,5 +60,6 @@ class ReviewTests(unittest.TestCase):
 
     def test_readme_prompt(self):
         prompt = Path('README.md').read_text().split('```text')[1].split('```')[0]
-        for item in ['https://github.com/Greqory/StackMate', 'v' + maintenance.VERSION, 'AGENTS.md', 'onboarding']:
+        for item in ['https://github.com/Greqory/StackMate', 'AGENTS.md', 'onboarding']:
             self.assertIn(item, prompt)
+        self.assertNotRegex(prompt.lower(), r'clone|download|v\d+\.')

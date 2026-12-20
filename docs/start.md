@@ -1,8 +1,19 @@
 # Start or resume
 
-Open this folder with Claude Code, OpenCode or Codex. Say “Start StackMate”. The assistants share [AGENTS.md](../AGENTS.md); Claude Code imports it. Use one assistant at a time. The optional [Playwright MCP examples](../integrations/README.md) are for public help pages only. You handle sign-in and confirmations privately.
+Copy the [README prompt](../README.md) into Claude Code, OpenCode or Codex from any folder. One assistant at a time. The optional [Playwright MCP examples](../integrations/README.md) are for public help pages only. You handle sign-in and confirmations privately.
 
-Planning is offline. `python3 stackmate.py` runs the English questionnaire directly. Enter a choice or press Enter to pause. One local plan per OS user is stored at `~/.stackmate/state.json`. Switch assistants on that machine to resume.
+## Agent bootstrap
+
+Keep the user's current project untouched. Never clone into it. Use Python 3.9+ from the user's existing installation. If unavailable, explain the prerequisite and ask before installing anything.
+
+1. For a managed install with `~/.stackmate/release.json`, use the pinned version. If `~/.stackmate/bootstrap.py` exists, review it before reuse. Run `python3 -I -B ~/.stackmate/bootstrap.py` to check the pinned archive and existing files offline. Stop on mismatches. No automatic upgrade. If only legacy `state.json` exists, ask whether to keep using the original folder or adopt a checked release. Never overwrite progress. If the resume check succeeds, skip directly to step 4.
+2. For a fresh install or an approved legacy adoption, read `https://api.github.com/repos/Greqory/StackMate/releases` over HTTPS. Ignore drafts. Prefer the newest published stable release, falling back to the newest published beta if no stable exists. Use only a release containing **both** `bootstrap.py` and `StackMate-TAG.zip` with GitHub SHA-256 digests. If there is no suitable release or the API is unavailable, pause. Tell the user when using a beta.
+3. Fetch only the selected `bootstrap.py` release asset into a new temporary file. Verify its SHA-256 against GitHub's asset `digest` and review the code before executing it. Do not pipe downloads to a shell. Save it exclusively at `~/.stackmate/bootstrap.py` (private directory, no replacement). Run `python3 -I -B ~/.stackmate/bootstrap.py --release TAG` with the selected literal version tag, for example `v0.1.0-beta.2`. The helper independently checks the release and ZIP digest, then prints the local folder. Never bypass a failed check. Digests detect transfer and local changes; they do not establish publisher trust.
+4. Use that folder as the working directory for StackMate commands, without switching the user's project. Run `python3 -E -s -B stackmate.py status`. If an agent cannot access the folder, offer the online guides. Do not change file permissions to work around an agent sandbox.
+
+## Local commands
+
+After initial setup planning works offline. `python3 stackmate.py` runs the English questionnaire directly. Enter a choice or press Enter to pause. One local plan per OS user is stored at `~/.stackmate/state.json`. Switch assistants on that machine to resume.
 
 | Command after `python3 stackmate.py` | Result |
 | --- | --- |

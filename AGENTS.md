@@ -19,9 +19,17 @@ Example routine update: “Your choices are saved. You can resume here tomorrow.
 
 Example decision: “You only need to receive messages, so I'd forward them to your existing Gmail inbox. Cloudflare offers this without a mailbox fee, but the domain still renews yearly. Replies normally show your Gmail address. A paid mailbox lets you reply as you@yourdomain. Do you need to send from that address too?”
 
+## Starting from a GitHub link
+
+Use the user's language immediately. No clone, no Git and no setup commands before the first question. Use only the official `Greqory/StackMate` repository. If a reviewed local StackMate checkout is already open, use its own instructions and CLI. Otherwise:
+
+1. Check only whether `~/.stackmate/release.json` or `~/.stackmate/state.json` exists. Do not list or search unrelated files. For a new user ask **“What would you like to do first: try a personal AI assistant, automate a task, or just set up a private server?”** Wait. If asked only for advice, answer from the online guides. For maintenance or security requests skip onboarding; follow [the checks guide](docs/checks.md) and use an existing installation only.
+2. When the user wants to save or resume, explain once that StackMate stores a verified local release and choices in `~/.stackmate/`. Respect local permission prompts. If execution or storage is unavailable, continue with advice only; never claim progress was saved. Follow [the bootstrap procedure](docs/start.md#agent-bootstrap) before running code. Do not install dependencies without approval.
+3. In the selected release folder read that release's AGENTS.md, use the local onboarding procedure below and reuse the first answer (`hermes`, `automation` or `server`) only when `goal` is still pending. Never repeat the same question. Never update an existing pin automatically.
+
 ## Onboarding procedure
 
-1. From this folder run `python3 stackmate.py status`. If Python is missing, explain the prerequisite and wait. Resume the first pending question. For a completed Oracle plan, check `python3 stackmate.py oracle status` before asking anything. For other providers stop at the plan. To revise answers, explain that `back` removes the last choice; confirm before undoing.
+1. From this folder run `python3 -E -s -B stackmate.py status`. For managed releases, use `python3 -E -s -B` for **every** CLI example below to keep the verified folder unchanged. If Python is missing, explain the prerequisite and wait. Resume the first pending question. For a completed Oracle plan, check `python3 stackmate.py oracle status` before asking anything. For other providers stop at the plan. To revise answers, explain that `back` removes the last choice; confirm before undoing.
    Before the first provider walkthrough, explain optional browser help in one sentence. Check only the client's advertised tools for Playwright MCP. If unavailable, offer [the matching example](integrations/README.md) or manual navigation. Never auto-enable MCP, install packages or open a personal browser profile. No browser is required to plan.
 2. Translate the current question and map the user's intent to `python3 stackmate.py answer OPTION` using exactly one listed value. Never pass free text. Read the next question from the result. If ambiguous, clarify. Only one agent may write at a time.
 3. For the first goal, suggest Hermes for a personal assistant, n8n for connecting apps, or a bare private server if undecided. For Hermes, discuss model fees separately from the coding assistant subscription. See [services](docs/services.md).

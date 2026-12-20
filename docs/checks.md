@@ -4,6 +4,8 @@ Read-only mode. No installs, repairs, network discovery, credential access, upda
 
 ## Workstation
 
+From a repository link, use only an existing reviewed local checkout or managed release. Verify the managed copy using [the offline resume step](start.md#agent-bootstrap). If neither exists, explain the missing scope; for online maintenance you can still report the newest public release. Never install a release or create a plan to run a check.
+
 - **Wartung / Maintenance:** `python3 -B stackmate.py maintenance --online` compares the release version with public GitHub releases (including betas), the release tag with `main`, and the nine template image pins with Docker Hub. Only public project names, version and image tags are queried. Respect offline preferences: omit `--online`. This checks the templates, not running versions. A newer version is a review item, never authorization to install. Do not pull or merge.
 - **Security check:** `python3 -B stackmate.py security-check` is offline. For either command, append `--bundle DIRECTORY` only for an explicitly identified generated directory. The local manifest detects changes since generation; it does not authenticate the publisher. Verify the original release separately.
 

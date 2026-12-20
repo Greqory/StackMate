@@ -4,6 +4,10 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import sys
+
+if __name__ == '__main__':
+    sys.dont_write_bytecode = True  # Managed release directories must stay unchanged.
 
 import oracle_phase
 import bundle
