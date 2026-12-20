@@ -87,7 +87,7 @@ def outcome(a):
     if key == 'oci_login' and a[key] == 'verified':
         return 'User reports SSH verified. Next: private access and recovery testing. No production data yet.'
     if key == 'oci_target':
-        reason = 'Possible existing server. Review it separately; do not create a duplicate.'
+        reason = 'Possible existing server. Offer read-only adoption (docs/adoption.md); do not create a duplicate.'
     elif key in LIMITS or (key == 'oci_cost' and a[key] == 'zero' and capacity(a) < 2):
         reason = 'Legacy plan. Do not launch. Revisit old quota entries with oracle back until the standard profile appears.'
     elif a[key] == 'insufficient':

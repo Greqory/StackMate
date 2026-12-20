@@ -15,6 +15,7 @@ Start from any folder. No Git or domain needed. When it's time to save progress,
 
 | Say | Get |
 | --- | --- |
+| **I already have a Docker server** | [Review selected existing services](docs/adoption.md) without reinstalling or changing them |
 | **Show me ideas** | Two or three examples for everyday life, from searchable receipts to a photo library |
 | **Keep it simple** / **Teach me** / **Advanced** | Choose how much explanation and technical detail you want |
 | **Show me my first task** | [Try one practical exercise](docs/first-steps.md) with the apps you selected |

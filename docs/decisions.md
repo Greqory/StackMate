@@ -13,3 +13,5 @@ Run `python3 -E -s -B stackmate.py preflight` locally. It checks the OS, Python,
 | `blocked` | Stop and clarify the missing rule or evidence. |
 
 CLI gates: add `--approve provider` to `provider` and `assist` after consent. `--temporary` additionally needs `--approve download`. Cloud previews need `--approve cloud-plan`. For `bundle`, `--hook` needs `--approve public-route` and `--app portainer` needs `--approve admin-socket`. A flag records intent for this command only. Never supply it before permission. It is not proof of identity. The CLI checks these named operations. Other actions rely on the agent's instructions, target-side checks and the owner's oversight. Never use a raw command to bypass a pause.
+
+[Existing infrastructure](adoption.md) has three independent approvals: `inspect` for the specified Docker reads, `save` for a new local profile and `refresh` for replacing a profile's snapshot. None grants permission to change a server. Previewing an already supplied filtered snapshot needs no additional Docker access.

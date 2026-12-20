@@ -4,6 +4,8 @@ Read-only mode. No installs, repairs, network discovery, credential access, upda
 
 ## Workstation
 
+For an [adopted installation](adoption.md), use `maintenance --adopted ALIAS` or `security-check --adopted ALIAS`. These operate on dated local inventory only. Never run the server bundle, use `--online`, contact the host or refresh automatically. Show the observation time and distinguish owner facts. Ask before taking a fresh snapshot.
+
 To compare a managed installation with its release channel, offer the [update preview](updates.md). Never apply changes during a check. The general maintenance comparison includes beta and development news, which can differ from the managed channel.
 
 From a repository link, use only an existing reviewed local checkout or managed release. Verify the managed copy using [the offline resume step](start.md#agent-bootstrap). If neither exists, explain the missing scope; for online maintenance you can still report the newest public release. Never install a release or create a plan to run a check.

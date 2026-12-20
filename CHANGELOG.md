@@ -1,4 +1,8 @@
-# v0.3.0-beta.1 · First results, managed updates and personal handover
+# v0.4.0-beta.1 · Existing infrastructure adoption
+
+Preview selected Docker services, optionally retain a private inventory, compare refreshed observations and use offline maintenance, configuration review and handover. Existing hosts stay under their current management. Read the [scope and approval guide](docs/adoption.md) before using the collector. Tested against a synthetic Docker socket; real host and SSH checks remain open.
+
+## v0.3.0-beta.1 · First results, managed updates and personal handover
 
 Try one exercise per selected service, preview and approve a managed workstation update with offline rollback, and generate a German or English handover with optional local Docker and timer observations. The new server commands require a new reviewed bundle. Existing servers, app images and cloud resources remain unchanged. See [updates from older versions](docs/updates.md#coming-from-older-versions). Live deployment and device checks remain open.
 

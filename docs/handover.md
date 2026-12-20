@@ -1,5 +1,7 @@
 # Your personal server overview
 
+For an [existing Docker inventory](adoption.md), use `python3 -E -s -B stackmate.py handover --adopted ALIAS --lang de --mode advanced` on the workstation. It prints a dated local summary. It does not assume StackMate's service URLs, Tailscale, test markers or scheduled backups are present.
+
 Ask for **“My server”**, **“Übergabe”** or **“Give me the technical handover”**. The assistant should lead with the most important next action in your language. A handover is useful even when a second device or an optional exercise is still open.
 
 - **Before deployment:** `python3 -E -s -B stackmate.py handover BUNDLE_DIRECTORY --lang de` verifies the generated files and prints a local preview. It does not connect to a server or write a report. Use the StackMate version that generated the bundle.

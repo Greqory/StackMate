@@ -244,6 +244,8 @@ if __name__ == '__main__':
     commands = parser.add_subparsers(dest='command')
     import updates
     updates.parser(commands)
+    import adoption
+    adoption.parser(commands)
     commands.add_parser('policy').add_argument('action')
     commands.add_parser('plan-files', help='Write a fresh Oracle OpenTofu workspace').add_argument('directory')
     preview = commands.add_parser('cloud-plan', help='Preview a new Oracle VM; no apply')
@@ -253,7 +255,8 @@ if __name__ == '__main__':
     commands.add_parser('intent', help='Save known planning choices together').add_argument('pairs', nargs='+', metavar='KEY=VALUE')
     commands.add_parser('summary').add_argument('--mode', choices=onboarding.MODES)
     handoff = commands.add_parser('handover', help='Preview a bundle handover offline')
-    handoff.add_argument('directory')
+    handoff.add_argument('directory', nargs='?')
+    handoff.add_argument('--adopted', type=adoption.alias, metavar='ALIAS')
     handoff.add_argument('--lang', choices=['de', 'en'], default='en')
     handoff.add_argument('--mode', choices=onboarding.MODES)
     commands.add_parser('discover').add_argument('topics', nargs='*', metavar='TOPIC')
@@ -270,7 +273,9 @@ if __name__ == '__main__':
         command.add_argument('--approve', action='append', choices=['provider', 'download'], default=[])
     for action in ('maintenance', 'security-check'):
         check = commands.add_parser(action, help='Read-only assessment; no automatic changes')
-        check.add_argument('--bundle', metavar='DIRECTORY')
+        scope = check.add_mutually_exclusive_group()
+        scope.add_argument('--bundle', metavar='DIRECTORY')
+        scope.add_argument('--adopted', type=adoption.alias, metavar='ALIAS')
         if action == 'maintenance':
             check.add_argument('--online', action='store_true', help='Query public GitHub and Docker Hub metadata')
     for name in ('status', 'back'):
@@ -293,7 +298,9 @@ if __name__ == '__main__':
     try:
         path = Path.home() / '.stackmate' / 'state.json'
         policy.authorize(args)
-        if args.command == 'update':
+        if args.command == 'adopt':
+            adoption.run(path.parent, args)
+        elif args.command == 'update':
             updates.run(path.parent, args)
         elif args.command == 'policy':
             print(policy.decision(args.action))
@@ -310,6 +317,10 @@ if __name__ == '__main__':
         elif args.command == 'intent':
             intent(path, args.pairs)
             run(path, 'status', None)
+        elif args.command == 'handover' and bool(args.directory) == bool(args.adopted):
+            parser.error('Choose exactly one bundle directory or --adopted ALIAS.')
+        elif args.command == 'handover' and args.adopted:
+            print(adoption.report(adoption.read(path.parent, args.adopted), args.lang, args.mode or 'simple'))
         elif args.command == 'handover':
             from server import handover, review
             folder = Path(args.directory).expanduser()
@@ -329,6 +340,11 @@ if __name__ == '__main__':
             ok, message = providers.check(args.name, args.temporary, args.home_region)
             print(message)
             raise SystemExit(0 if ok else 2)
+        elif args.command in ('maintenance', 'security-check') and args.adopted:
+            if getattr(args, 'online', False):
+                parser.error('Adopted inventory checks are offline. Check StackMate releases separately.')
+            from server import review
+            raise SystemExit(review.display(adoption.findings(adoption.read(path.parent, args.adopted), args.command)))
         elif args.command in ('maintenance', 'security-check'):
             import maintenance
             raise SystemExit(maintenance.run(args))
