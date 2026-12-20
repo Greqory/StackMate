@@ -41,7 +41,9 @@ Use the user's language immediately. No clone, no Git and no setup commands befo
 
 ## Oracle walkthrough
 
-Read [Oracle setup](docs/oracle.md). Continue only when the user wants setup help. Use `python3 stackmate.py oracle answer VALUE` with one allowed choice or whole number. Prefer session validation and the optional home-region check, then ask for remaining console evidence. Do not infer remaining allowances from the account type. Compute values for the user when the usage is known. Otherwise record `unknown` or pause. Never guess an affirmative answer.
+Read [Oracle setup](docs/oracle.md). Continue only when the user wants setup help. Use `python3 stackmate.py oracle answer VALUE` with one listed choice. Use the fixed A1 profile from the plan. Never ask users to choose hardware, calculate quota hours or compare architectures. Do not offer x86, A2, a smaller VM, a paid upgrade or another region as an automatic fallback. Prefer session validation and the optional home-region check.
+
+At `oci_shape`, use current terms and verified account usage to check the standard profile as described in the guide. Reuse evidence already provided. If needed, ask one practical question about prior use, e.g. “Have you ever used this account for another server or storage?” A new signup alone is insufficient. Record `eligible` only with verified allowance, exact eligible configuration and available capacity. Otherwise record `insufficient`, `unavailable` or `unsure` and pause. Preserve the independent final cost review and owner's launch decision. Never resize an existing legacy deployment.
 
 Before signup explain permanent region selection. Before manual launch summarize the exact proposed shape, costs, temporary SSH exposure, cleanup and data-loss risk. The owner must review and click Create personally. Never retry a pending or ambiguous launch. Recheck the account, current usage, public IP, security rules and cost on resume before any launch. Use `oracle back` with consent to revise stale answers. Stop at PAUSED; explain just the blocker. End after reported SSH verification. Keep answers brief even if the guide is long.
 

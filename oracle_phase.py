@@ -2,6 +2,14 @@
 
 HOURS = 31 * 24
 LIMITS = {'oci_cpu': 1500, 'oci_memory': 9000, 'oci_disk': 200}
+PROFILE = 'VM.Standard.A1.Flex, 2 OCPUs, 12 GB RAM, Ubuntu 24.04 LTS ARM64, 50 GB boot'
+
+
+def standard_fits(cpu, memory, disk):
+    """Check verified remaining headroom only. This cannot certify billing."""
+    return (2 * HOURS <= cpu <= LIMITS['oci_cpu'] and
+            12 * HOURS <= memory <= LIMITS['oci_memory'] and
+            50 <= disk <= LIMITS['oci_disk'])
 
 
 def accepts(options, value):
@@ -15,7 +23,9 @@ def accepts(options, value):
 
 
 def capacity(a):
-    """Conservative full-month fit after reserving all other usage."""
+    """New plans have one fixed shape. Preserve sizing of older saved plans."""
+    if 'oci_cpu' not in a:
+        return 2 if a.get('oci_shape') == 'eligible' else 0
     if any(a.get(k) in (None, 'unknown') for k in LIMITS):
         return 0
     if int(a['oci_disk']) < 50:
@@ -38,16 +48,18 @@ def steps(a):
     yield 'oci_region', 'Are you in the home region with current Always Free terms confirmed?', 'confirmed unsure'
     if a.get('oci_region') != 'confirmed':
         return
-    for key, unit in [('oci_cpu', 'A1 OCPU-hours'), ('oci_memory', 'A1 memory GB-hours'),
-                      ('oci_disk', 'GB of combined boot and block storage')]:
-        yield key, f'How many free {unit} remain after reserving other usage? Round down.', f'0..{LIMITS[key]} unknown'
-        if a.get(key) in (None, 'unknown'):
+    if 'oci_cpu' in a:
+        # Keep old state readable so back and existing deployments still work.
+        for key in LIMITS:
+            if key not in a:
+                return
+            yield key, 'Previously recorded allowance', f'0..{LIMITS[key]} unknown'
+            if a[key] == 'unknown':
+                return
+        if not capacity(a) or (capacity(a) < 2 and 'oci_shape' not in a):
             return
-    cores = capacity(a)
-    if not cores:
-        return
-    yield 'oci_shape', (f'Can the console offer Always Free Ubuntu 24.04 ARM64 on VM.Standard.A1.Flex '
-                        f'with {cores} OCPU, {cores * 6} GB RAM and 50 GB boot?'), 'eligible unavailable unsure'
+    yield 'oci_shape', (f'StackMate standard: {PROFILE}. Is this exact setup available and covered by '
+                        'the remaining Always Free allowance, without trial credits?'), 'eligible unavailable insufficient unsure'
     if a.get('oci_shape') != 'eligible':
         return
     yield 'oci_access', ('Is SSH restricted to your current IP, with only your public key supplied '
@@ -57,6 +69,8 @@ def steps(a):
     yield 'oci_cost', ('Does the final review confirm zero recurring and upfront cost without trial '
                        'credits, including storage, networking and extras?'), 'zero unclear paid'
     if a.get('oci_cost') != 'zero':
+        return
+    if capacity(a) < 2 and 'oci_launch' not in a:
         return
     yield 'oci_launch', ('Check for an existing launch first. After your own review and manual creation, '
                          'what is the instance status?'), 'running pending unavailable failed'
@@ -74,8 +88,10 @@ def outcome(a):
         return 'User reports SSH verified. Next: private access and recovery testing. No production data yet.'
     if key == 'oci_target':
         reason = 'Possible existing server. Review it separately; do not create a duplicate.'
-    elif key in LIMITS:
-        reason = 'Allowance unknown or insufficient for the minimum 1 OCPU / 6 GB / 50 GB profile.'
+    elif key in LIMITS or (key == 'oci_cost' and a[key] == 'zero' and capacity(a) < 2):
+        reason = 'Legacy plan. Do not launch. Revisit old quota entries with oracle back until the standard profile appears.'
+    elif a[key] == 'insufficient':
+        reason = 'Remaining Always Free allowance does not cover the standard server. No smaller or paid substitute.'
     elif a[key] == 'unavailable':
         reason = 'No A1 capacity. Check another availability domain in the same home region or try later.'
     else:

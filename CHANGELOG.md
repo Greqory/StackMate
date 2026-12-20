@@ -1,4 +1,8 @@
-# v0.1.0-beta.4 · Assisted onboarding
+# v0.1.0-beta.5 · One Oracle default
+
+New Oracle plans use one A1 with 2 OCPUs, 12 GB RAM and a 50 GB boot volume. No hardware menu or quota arithmetic for users. If eligibility, capacity or costs are unclear, pause. No automatic x86, smaller or paid fallback. Existing servers are unchanged.
+
+## v0.1.0-beta.4 · Assisted onboarding
 
 With permission, check one existing Cloudflare zone and save only its active status, or compare the selected Oracle region with the account's home region. Manual onboarding remains available. No additional permissions are requested automatically. See [what the checks can confirm](docs/providers.md#assisted-onboarding).
 

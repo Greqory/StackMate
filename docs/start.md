@@ -21,7 +21,7 @@ After initial setup planning works offline. [Provider checks](providers.md) are 
 | `answer hermes` | Example: choose the assistant as your first goal |
 | `back` | Revisit the last local answer |
 | `oracle status` | Begin or resume the [Oracle walkthrough](oracle.md) |
-| `oracle answer VALUE` | Record an owner-confirmed choice or allowance |
+| `oracle answer VALUE` | Record a verified answer for the fixed 2 OCPU / 12 GB ARM server |
 | `oracle back` | Revisit the last Oracle answer; cloud resources are unchanged |
 | `assist cloudflare` | Check one existing domain at the Cloudflare question; optional `--record-zone` saves the status |
 | `assist oracle --selected-region REGION` | Compare the console selection with the home region at the Oracle region question |

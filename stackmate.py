@@ -94,6 +94,8 @@ def plan(a):
                             'automation': 'private n8n editor; discuss webhooks separately.',
                             'server': 'basic server without apps.'}[a['goal']]
     if a['host'].startswith('oracle'):
+        if 'oci_cpu' not in a:
+            yield 'Oracle standard (subject to eligibility): ' + oracle_phase.PROFILE
         yield 'Continue or review Oracle setup: python3 stackmate.py oracle status'
     else:
         yield 'Provider undecided or unsupported. Pause before provisioning.'
@@ -212,6 +214,10 @@ if __name__ == '__main__':
     actions.add_parser('status')
     actions.add_parser('back')
     actions.add_parser('answer').add_argument('choice')
+    fit = actions.add_parser('fit', help='Optional offline check of verified remaining allowances')
+    fit.add_argument('cpu_hours', type=int)
+    fit.add_argument('memory_hours', type=int)
+    fit.add_argument('storage_gb', type=int)
     export = commands.add_parser('bundle', help='Prepare files locally, without deploying')
     export.add_argument('directory')
     export.add_argument('--app', action='append', default=[], choices=sorted(bundle.APPS))
@@ -233,6 +239,10 @@ if __name__ == '__main__':
             raise SystemExit(maintenance.run(args))
         elif args.command == 'bundle':
             bundle.render(load(path), args.directory, args.app, args.hook)
+        elif args.command == 'oracle' and args.action == 'fit':
+            if not oracle_phase.standard_fits(args.cpu_hours, args.memory_hours, args.storage_gb):
+                parser.error('PAUSED: insufficient or inconsistent remaining allowance. No substitute.')
+            print('Standard profile fits supplied figures. Verify eligibility, availability and cost separately.')
         elif args.command == 'oracle':
             oracle(path, args.action, getattr(args, 'choice', None))
         else:

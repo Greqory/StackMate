@@ -14,19 +14,27 @@ Start at [Oracle Free Tier](https://www.oracle.com/cloud/free/). Confirm the reg
 
 In the intended account and home region, inspect Compute → Instances and work requests across relevant compartments. Include stopped instances, pending launches and retained boot volumes. If the target exists or visibility is incomplete, pause. Do not replace or duplicate it. Unrelated resources count toward usage.
 
-## 3. Estimate what fits
+## 3. Use the StackMate standard
+
+One Ampere **VM.Standard.A1.Flex with 2 OCPUs, 12 GB RAM, Ubuntu 24.04 LTS ARM64 and a 50 GB boot volume**. StackMate chooses this configuration for you. You do not need to select hardware or enter quota numbers.
+
+Oracle also lists up to two AMD E2.1.Micro instances with 1 GB each and a baseline of 1/8 OCPU each. They may suit a separate small utility. Their memory cannot be pooled and StackMate's images target ARM64. Never switch automatically or create extra machines.
+
+### Eligibility check for the assistant
 
 Compare [Always Free terms](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm), Limits, Quotas and Usage, and actual billing usage. A service limit is not a free allowance. Trial credits can hide charges. Stop if terms differ, any relevant usage is unknown or billing evidence is delayed.
 
-For each line below subtract other usage, then round remaining amounts down. Use the lower headroom of this month (already consumed plus projected usage) and a full future month. Include all compartments and availability domains. Do not include the proposed server yet.
+For an account verified to have no other usage this month and no retained storage, the following calculation is already complete. Otherwise subtract existing and projected usage across all compartments and availability domains. Use the lower remaining allowance of this month and a full future month. Do not ask users to calculate these figures. If the remaining amount cannot be established, pause.
 
-| Input | Documented ceiling used by this version | Dedicated account with no other usage |
+| Allowance | Documented account total | Required for 31 days |
 | --- | ---: | ---: |
-| A1 OCPU-hours per month | 1,500 | 1,500 |
-| A1 memory GB-hours per month | 9,000 | 9,000 |
-| Combined boot and block volume GB | 200 | 200 |
+| A1 OCPU-hours per month | 1,500 | 1,488 |
+| A1 memory GB-hours per month | 9,000 | 8,928 |
+| Combined boot and block volume GB | 200 | 50 |
 
-The calculator reserves 744 hours (31 days). The larger profile needs 1,488 OCPU-hours and 8,928 GB-hours; the smaller needs 744 and 4,464. Both require a 50 GB boot volume. No fit means pause. This checks arithmetic only. Confirm instance limits, storage performance tier, network costs, image eligibility and actual capacity separately. Idle free instances may be reclaimed. Keep important data elsewhere.
+Assistant only: when verified remaining amounts are available, round down and run `python3 -E -s -B stackmate.py oracle fit OCPU_HOURS MEMORY_GB_HOURS STORAGE_GB`. For a verified unused account the inputs are `1500 9000 200`. Never assume these values from signup alone. The command only checks arithmetic and never advances onboarding. Stop on insufficient or inconsistent inputs.
+
+The CLI records an eligibility decision, not a live billing check. Confirm instance limits, storage performance tier, network costs, image eligibility and actual capacity separately. Idle free instances may be reclaimed. Keep important data elsewhere. If resuming an unfinished older plan with numeric quota entries, verify that no launch is pending and use `oracle back` with permission to revisit the standard choice. Existing deployments retain their original sizing.
 
 ## 4. Prepare the launch, then stop at review
 
