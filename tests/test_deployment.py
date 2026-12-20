@@ -66,8 +66,16 @@ class Deployment(unittest.TestCase):
     def test_compose_schema(self):
         for apps, hook in [([], None), (['hermes', 'kuma'], None), (bundle.APPS, 'hook.example.com/test')]:
             cfg, _, _ = bundle.build(PLAN, apps, hook)
-            subprocess.run(['docker', 'compose', '-f', '-', 'config', '--no-env-resolution', '-q'],
-                           input=json.dumps(cfg), text=True, check=True)
+            with tempfile.TemporaryDirectory() as folder:
+                # Some Compose versions check env_file paths even with --no-env-resolution.
+                if 'beszelagent' in cfg['services']:
+                    agent = cfg['services']['beszelagent']
+                    self.assertEqual(agent['env_file'], ['/etc/stackmate/beszel.env'])
+                    fixture = Path(folder) / 'beszel.env'
+                    fixture.touch()
+                    agent['env_file'] = [str(fixture)]
+                subprocess.run(['docker', 'compose', '-f', '-', 'config', '-q'], cwd=folder,
+                               input=json.dumps(cfg), text=True, check=True)
 
     def test_target_guard(self):
         result = subprocess.run(['bash', 'server/host.sh', 'packages', '--apply'], capture_output=True)
