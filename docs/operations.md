@@ -19,6 +19,8 @@ Resume with `python3 ops.py status` on the target. This checks recorded mileston
 
 ## Applications
 
+For the Hermes app, confirm `channel=app` in the plan before generating the bundle. After setup and startup, use CLIENTS.md for the private gateway, mobile and desktop pairing and a push test. For n8n the same guide covers local readiness and the first manual workflow. The gateway Webapp can serve as the primary Hermes channel without Telegram.
+
 Review `compose.json` privately. Each service has a pinned image, a memory ceiling, bounded logs, persistent data where needed and a dedicated network. No web port listens beyond loopback. Use `ssh -N -L 127.0.0.1:PORT:127.0.0.1:PORT ubuntu@TAILSCALE_IP` on the owner's computer with their usual identity, replacing both ports. Browse to `http://localhost:PORT` unless indicated. Complete first-admin setup immediately. Never send the assistant API keys, backup passwords, complete logs or screenshots of secret fields.
 
 1. Before `python3 ops.py prepare` review optional checkpoints below. For Beszel only, first create an empty root-only `/etc/stackmate/beszel.env`. For public routes use a separate reviewed bundle and complete the public access review first. Prepare checks prerequisites, sets up data directories, validates Compose and pulls images; it does not start apps.

@@ -20,6 +20,8 @@ Start from any folder. No Git or domain needed. When it's time to save progress,
 | **Maintenance** / **Wartung** | Release news, image updates and the next useful maintenance step |
 | **Security check** | A read-only summary of confirmed settings and open checks |
 
+Starting with [Hermes Mobile, Desktop or n8n](docs/clients.md)? Try a private chat or a sample workflow before connecting real data.
+
 **Beta:** No live Oracle deployment has been verified yet. Start with disposable data. You control sign-ins, spending and server changes. Never paste secrets into chat.
 
 [Onboarding](docs/onboarding.md) · [Setup](docs/start.md) · [Automation](docs/automation.md) · [Apps](docs/services.md) · [Checks](docs/checks.md) · [Backlog](BACKLOG.md) · [MIT](LICENSE)

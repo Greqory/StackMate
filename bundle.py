@@ -68,6 +68,8 @@ def build(a, apps, hook=None):
         if name == 'hermes':
             s['command'] = ['gateway', 'run']
             s['environment'] = {'HERMES_UID': '10000', 'HERMES_GID': '10000'}
+            if a.get('channel') == 'app':
+                s['ports'] = ['127.0.0.1:9120:9120']
         if name == 'n8n':
             s['environment'] = {'N8N_DIAGNOSTICS_ENABLED': 'false',
                                 'N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS': 'true',
@@ -111,10 +113,13 @@ def render(a, directory, apps, hook):
         files['route.yml'] = route  # JSON is valid YAML; Traefik selects its parser by suffix.
     for name, data in files.items():
         (dst / name).write_text(json.dumps(data, indent=2) + '\n')
-    for name in ('host.sh', 'ops.py', 'review.py', 'stackmate@.service', 'stackmate@backup.timer',
+    for name in ('host.sh', 'ops.py', 'review.py', 'clients.py', 'stackmate@.service', 'stackmate@backup.timer',
                  'stackmate@doctor.timer', 'stackmate@check.timer', 'AGENTS.md'):
         shutil.copyfile(source / 'server' / name, dst / name)
     shutil.copyfile(source / 'docs' / 'operations.md', dst / 'OPERATIONS.md')
+    shutil.copyfile(source / 'docs' / 'clients.md', dst / 'CLIENTS.md')
+    if 'n8n' in compose['services']:
+        shutil.copyfile(source / 'examples' / 'monthly-budget.json', dst / 'monthly-budget.json')
     shutil.copyfile(source / 'VERSION', dst / 'VERSION')
     (dst / 'manifest.json').write_text(json.dumps(fingerprint(dst), indent=2) + '\n')
     print(f'Local bundle: {dst}. Review OPERATIONS.md before any transfer. No server changed.')

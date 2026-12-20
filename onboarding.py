@@ -18,7 +18,7 @@ IDEAS = {
     'passwords': ('Vaultwarden', 'Use Bitwarden-compatible clients with your own server.', 'Keep independent recovery access. Test a restore before migrating.'),
     'news': ('FreshRSS', 'Read your favorite sites in one chronological feed.', 'Only sites with feeds are supported.'),
     'automation': ('n8n', 'Turn an incoming event into a reminder.', 'Keep the editor private; protect external triggers.'),
-    'assistant': ('Hermes', 'Get a daily briefing in the Hermes app or an optional Telegram chat.', 'Connecting the app is manual. Model providers may charge separately.'),
+    'assistant': ('Hermes', 'Get a daily briefing in the Hermes app or an optional Telegram chat.', 'Private HTTPS setup is guided. Model providers may charge separately.'),
     'books': ('Calibre / Calibre-Web', 'Browse your existing Calibre ebook library from a phone or reader.', 'Start with a small library copy and avoid concurrent database writers.'),
     'articles': ('wallabag', 'Save full articles for distraction-free reading later.', 'A small personal collection may fit the free server. Back up the database and saved assets.'),
     'media': ('Sonarr / Radarr / Prowlarr', 'Manage series, films and indexers for a media library.', 'Prefer a home server or NAS for large libraries. Storage and playback needs exceed the default trial scope.'),

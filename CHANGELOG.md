@@ -1,4 +1,8 @@
-# v0.2.0-beta.2 · Hermes clients and reading ideas
+# v0.2.0-beta.3 · Private Hermes clients and a first n8n workflow
+
+Explicit Hermes app selections now add a loopback-only Webapp port. The target helper guides private HTTPS with Tailscale Serve and checks for required Nous sign-in. Owners pair their devices and confirm real replies and push notifications separately. n8n bundles include a manual subscription budget example and a local readiness check. See the [client guide](docs/clients.md). Live device and container tests are still pending.
+
+## v0.2.0-beta.2 · Hermes clients and reading ideas
 
 Suggest the official Hermes app for personal use. Telegram and terminal preferences remain available. Pairing is manual. Discover Calibre-Web, wallabag and home media management as advice-only options.
 

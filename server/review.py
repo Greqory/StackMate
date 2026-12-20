@@ -11,13 +11,15 @@ import time
 
 FILES = ('compose.json', 'owners.json', 'ops.py', 'review.py', 'host.sh', 'VERSION',
          'stackmate@.service', 'stackmate@backup.timer', 'stackmate@check.timer',
-         'stackmate@doctor.timer', 'AGENTS.md', 'OPERATIONS.md')
+         'stackmate@doctor.timer', 'AGENTS.md', 'OPERATIONS.md', 'clients.py', 'CLIENTS.md')
 
 
 def fingerprint(directory):
     names = list(FILES)
     if (directory / 'route.yml').exists():
         names.append('route.yml')
+    if (directory / 'monthly-budget.json').exists():
+        names.append('monthly-budget.json')
     result = {}
     for name in names:
         p = directory / name

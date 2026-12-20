@@ -20,7 +20,7 @@ Check [Oracle's current limits](https://docs.oracle.com/en-us/iaas/Content/FreeT
 - **Shared chats or an existing messenger habit:** the [Telegram bot](https://hermesagent.com/docs/user-guide/messaging/telegram) supports groups, voice notes, files and scheduled messages. Polling can work without a public web endpoint. Messages pass through Telegram; restrict senders and avoid sharing a personal agent broadly. Keep an existing channel until its scheduled deliveries have been reviewed.
 - **First test:** the terminal needs no app pairing. Try a harmless message before enabling extra integrations.
 
-The experimental Docker bundle starts the gateway without publishing its Webapp port. It does not pair devices or generate an authenticated HTTPS endpoint. A loopback listener inside the container is not reachable on the host's loopback by default. For mobile use, follow the official guide for a compatible gateway with private HTTPS (prefer Tailscale Serve), sign-in and the mobile connector. Never expose port 9120 directly. Verify chat and one actual push before relying on it.
+Only an explicit `channel=app` with the Hermes bundle publishes the gateway on host loopback. Follow the [client guide](clients.md) to set up Nous sign-in and private Tailscale HTTPS. Telegram and terminal-only bundles keep the port closed. Verify chat and one actual push before relying on it. The same guide includes an offline n8n starter workflow.
 
 ## Ideas for later (advice only, no installer yet)
 

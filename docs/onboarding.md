@@ -32,7 +32,7 @@ Private access is the recommended default for a personal Telegram assistant. Exp
 
 Planning vocabulary: `goal=hermes|automation|server`, `usage=sandbox|important`, `budget=free|discuss`, `host=oracle-new|oracle-existing|other|unsure`, `access=my-devices|public|unsure`, `domain=skip|explore|buy|owned`, `channel=app|telegram|terminal` for Hermes. Use the existing CLI choices for backup and conditional email fields. Don't assume someone needs public web access because they own a domain.
 
-For personal use recommend the [official Hermes app](services.md#how-to-use-hermes) first. Explain that the connection still requires manual setup. A preference is not evidence of a working connection. Respect a named channel; never add Telegram for push notifications alone or remove an existing bot. For a quick check without a client, offer the terminal.
+For personal use recommend the [official Hermes app](services.md#how-to-use-hermes) first. Explain that selecting `channel=app` adds a host-local port to a newly generated Hermes bundle. After setup follow the [client guide](clients.md) for private HTTPS, owner sign-in, device pairing and tests. A preference is not evidence of a working connection. Respect a named channel; never add Telegram for push notifications alone or remove an existing bot. For a quick check without a client, offer the terminal.
 
 ## Depth and handover
 
