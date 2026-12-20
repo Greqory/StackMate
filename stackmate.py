@@ -1,9 +1,11 @@
-"""Local planning assistant. No network access or external dependencies."""
+"""Local planning and Oracle walkthrough. No network access or external dependencies."""
 import argparse
 import json
 import os
 from pathlib import Path
 import tempfile
+
+import oracle_phase
 
 
 def questions(a):
@@ -21,17 +23,23 @@ def questions(a):
     yield 'backup', 'Which backup option should we explore first?', 'drive onedrive icloud nas trusted-sftp object-storage advise later'
 
 
+def steps(a):
+    yield from questions(a)
+    if a.get('host', '').startswith('oracle-'):
+        yield from oracle_phase.steps(a)
+
+
 def validate(a):
     if not isinstance(a, dict):
         raise ValueError('Invalid answers')
-    seen = set()
-    for key, _, choices in questions(a):
+    seen = []
+    for key, _, choices in steps(a):
         if key not in a:
             break
-        if a[key] not in choices.split():
+        if not oracle_phase.accepts(choices, a[key]):
             raise ValueError('Invalid choice for ' + key)
-        seen.add(key)
-    if seen != set(a):
+        seen.append(key)
+    if seen != list(a):
         raise ValueError('Unexpected answers or missing earlier steps')
 
 
@@ -55,12 +63,12 @@ def load(path):
 
 
 def plan(a):
-    yield 'Planning only. Nothing provisioned, purchased or protected.'
+    yield 'Plan only. StackMate does not provision resources or verify backups.'
     yield 'First goal: ' + {'hermes': 'isolated Hermes trial; check model access and cost separately.',
                             'automation': 'private n8n editor; discuss webhooks separately.',
                             'server': 'basic server without apps.'}[a['goal']]
     if a['host'].startswith('oracle'):
-        yield 'Check Oracle home region, remaining Always Free quota and ARM capacity before creating anything.'
+        yield 'Continue or review Oracle setup: python3 stackmate.py oracle status'
     else:
         yield 'Provider undecided or unsupported. Pause before provisioning.'
     yield 'Start with private Tailscale access. Keep management private.'
@@ -95,6 +103,8 @@ def plan(a):
 def run(path, command, choice):
     a = load(path)
     if command == 'back':
+        if any(k.startswith('oci_') for k in a):
+            raise ValueError('Review Oracle steps with oracle back first. This never undoes cloud changes.')
         if a:
             a.popitem()
             save(path, a)
@@ -102,7 +112,7 @@ def run(path, command, choice):
     while True:
         pending = next((q for q in questions(a) if q[0] not in a), None)
         if command == 'status':
-            print(json.dumps(a))
+            print(json.dumps({k: v for k, v in a.items() if not k.startswith('oci_')}))
         if pending is None:
             if command == 'answer':
                 raise ValueError('Already complete. Use back to revise.')
@@ -127,15 +137,48 @@ def run(path, command, choice):
         save(path, a)
 
 
+def oracle(path, action, choice=None):
+    a = load(path)
+    if any(key not in a for key, _, _ in questions(a)):
+        raise ValueError('Finish onboarding first.')
+    if a['host'] not in ('oracle-new', 'oracle-existing'):
+        raise ValueError('Oracle was not selected.')
+    if action == 'back':
+        if next(reversed(a)).startswith('oci_'):
+            a.popitem()
+            save(path, a)
+        print('Local history only. Check real resources before repeating any step.')
+    pending = next((q for q in oracle_phase.steps(a) if q[0] not in a), None)
+    if action == 'answer':
+        if not pending or not oracle_phase.accepts(pending[2], choice):
+            raise ValueError('Use oracle status to see the current question and valid answers.')
+        a[pending[0]] = choice
+        save(path, a)
+        return oracle(path, 'status')
+    if pending:
+        key, prompt, options = pending
+        print(prompt, f'{key}: {options}', sep='\n')
+    else:
+        print(oracle_phase.outcome(a))
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command')
     for name in ('status', 'back'):
         commands.add_parser(name)
     commands.add_parser('answer').add_argument('choice')
+    actions = commands.add_parser('oracle').add_subparsers(dest='action', required=True)
+    actions.add_parser('status')
+    actions.add_parser('back')
+    actions.add_parser('answer').add_argument('choice')
     args = parser.parse_args()
     try:
-        run(Path.home() / '.stackmate' / 'state.json', args.command, getattr(args, 'choice', None))
+        path = Path.home() / '.stackmate' / 'state.json'
+        if args.command == 'oracle':
+            oracle(path, args.action, getattr(args, 'choice', None))
+        else:
+            run(path, args.command, getattr(args, 'choice', None))
     except (KeyboardInterrupt, EOFError):
         print('\nPaused.')
     except (ValueError, OSError) as error:
