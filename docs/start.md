@@ -23,6 +23,8 @@ After initial setup planning works offline. [Provider checks](providers.md) are 
 | `oracle status` | Begin or resume the [Oracle walkthrough](oracle.md) |
 | `oracle answer VALUE` | Record an owner-confirmed choice or allowance |
 | `oracle back` | Revisit the last Oracle answer; cloud resources are unchanged |
+| `assist cloudflare` | Check one existing domain at the Cloudflare question; optional `--record-zone` saves the status |
+| `assist oracle --selected-region REGION` | Compare the console selection with the home region at the Oracle region question |
 | `bundle ~/stackmate-trial --app hermes --app kuma` | Create a new local directory after confirmed SSH login |
 
 Use a new directory outside the repository. Omit apps for a base host. Other choices: `n8n`, `homepage`, `beszel`, `portainer`. Portainer has administrator-level host access. Only an explicitly approved public n8n plan with an active zone supports `--hook hooks.example.org/inbox` for a single POST route. No cloud changes happen during generation.

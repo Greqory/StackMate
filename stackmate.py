@@ -34,6 +34,27 @@ def steps(a):
         yield from oracle_phase.steps(a)
 
 
+def assist(path, provider, temporary=False, record_zone=False, selected_region=None):
+    """Check only the current decision, never infer cost or ownership from login."""
+    import providers
+    answers = load(path)
+    pending = next((key for key, _, _ in steps(answers) if key not in answers), None)
+    if provider == 'cloudflare':
+        if pending != 'cloudflare' or answers.get('domain') != 'owned' or selected_region is not None:
+            raise ValueError('Only available at the Cloudflare question for an existing domain.')
+        name = input('Exact Cloudflare zone to check (not saved): ')
+        ok, message = providers.check(provider, temporary, zone=name)
+        if ok and record_zone:
+            if load(path) != answers:
+                raise ValueError('Plan changed during lookup. Review status before continuing.')
+            save(path, {**answers, 'cloudflare': 'active-zone'})
+            message += ' Saved active-zone only. Next: does this domain already receive email?'
+        return ok, message
+    if provider != 'oracle' or pending != 'oci_region' or record_zone or selected_region is None:
+        raise ValueError('At the Oracle region question, supply --selected-region REGION from the console.')
+    return providers.check(provider, temporary, selected_region=selected_region)
+
+
 def validate(a):
     if not isinstance(a, dict):
         raise ValueError('Invalid answers')
@@ -174,6 +195,11 @@ if __name__ == '__main__':
     provider.add_argument('name', choices=['cloudflare', 'oracle'])
     provider.add_argument('--temporary', action='store_true', help='Allow npx or uvx to run a pinned CLI')
     provider.add_argument('--home-region', action='store_true', help='Also request the Oracle home region')
+    assisted = commands.add_parser('assist', help='Opt-in check for the pending onboarding question')
+    assisted.add_argument('name', choices=['cloudflare', 'oracle'])
+    assisted.add_argument('--temporary', action='store_true', help='Allow npx or uvx to run a pinned CLI')
+    assisted.add_argument('--record-zone', action='store_true', help='Save active-zone only after an exact match')
+    assisted.add_argument('--selected-region', metavar='REGION', help='Compare the supplied console region with Oracle')
     for action in ('maintenance', 'security-check'):
         check = commands.add_parser(action, help='Read-only assessment; no automatic changes')
         check.add_argument('--bundle', metavar='DIRECTORY')
@@ -193,7 +219,11 @@ if __name__ == '__main__':
     args = parser.parse_args()
     try:
         path = Path.home() / '.stackmate' / 'state.json'
-        if args.command == 'provider':
+        if args.command == 'assist':
+            ok, message = assist(path, args.name, args.temporary, args.record_zone, args.selected_region)
+            print(message)
+            raise SystemExit(0 if ok else 2)
+        elif args.command == 'provider':
             import providers
             ok, message = providers.check(args.name, args.temporary, args.home_region)
             print(message)

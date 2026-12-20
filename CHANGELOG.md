@@ -1,4 +1,8 @@
-# v0.1.0-beta.3 · Optional provider checks
+# v0.1.0-beta.4 · Assisted onboarding
+
+With permission, check one existing Cloudflare zone and save only its active status, or compare the selected Oracle region with the account's home region. Manual onboarding remains available. No additional permissions are requested automatically. See [what the checks can confirm](docs/providers.md#assisted-onboarding).
+
+## v0.1.0-beta.3 · Optional provider checks
 
 Use Cloudflare `cf` and Oracle OCI CLI for consented login checks, with an optional Oracle home-region lookup. The checks never store account responses in the plan. Dashboard confirmation remains available. No automatic provisioning, DNS changes, global agent setup or authenticated browser automation. See [provider scope and test limits](docs/providers.md).
 

@@ -35,6 +35,7 @@ Use the user's language immediately. No clone, no Git and no setup commands befo
 2. Translate the current question and map the user's intent to `python3 stackmate.py answer OPTION` using exactly one listed value. Never pass free text. Read the next question from the result. If ambiguous, clarify. Only one agent may write at a time.
 3. For the first goal, suggest Hermes for a personal assistant, n8n for connecting apps, or a bare private server if undecided. For Hermes, discuss model fees separately from the coding assistant subscription. See [services](docs/services.md).
 4. Default to private access. A domain can be used just for mail. Read [domain and mail](docs/domain-mail.md) only for relevant decisions. `account` means a Cloudflare login; `active-zone` means this domain's DNS is active there. Do not assume one from the other.
+   When `domain=owned` and `cloudflare` is pending, offer the [single-zone check](docs/providers.md#assisted-onboarding) only if the owner already has a suitable profile. Ask whether to check that exact domain and save only the confirmed status. Use `assist cloudflare --record-zone` only with consent to both. Let the owner enter the name privately at the local prompt. If no private terminal is available, offer manual confirmation. On success resume from `status` without repeating the Cloudflare question. Do not skip the mail question.
 5. Ask what storage is already available before suggesting paid options. Use [backups](docs/backups.md). `later` allows disposable trials only. Respect a free-only budget even if later preferences conflict.
 6. At completion give the goal, any real blocker and one next step. A selection is never authorization to spend, deploy or change DNS.
 
@@ -43,6 +44,8 @@ Use the user's language immediately. No clone, no Git and no setup commands befo
 Read [Oracle setup](docs/oracle.md). Continue only when the user wants setup help. Use `python3 stackmate.py oracle answer VALUE` with one allowed choice or whole number. Prefer session validation and the optional home-region check, then ask for remaining console evidence. Do not infer remaining allowances from the account type. Compute values for the user when the usage is known. Otherwise record `unknown` or pause. Never guess an affirmative answer.
 
 Before signup explain permanent region selection. Before manual launch summarize the exact proposed shape, costs, temporary SSH exposure, cleanup and data-loss risk. The owner must review and click Create personally. Never retry a pending or ambiguous launch. Recheck the account, current usage, public IP, security rules and cost on resume before any launch. Use `oracle back` with consent to revise stale answers. Stop at PAUSED; explain just the blocker. End after reported SSH verification. Keep answers brief even if the guide is long.
+
+At `oci_region`, if the current region identifier is already known from the owner, offer `assist oracle --selected-region REGION` instead of asking them to find the home region. On a match ask only about the current Always Free terms. Record `confirmed` only after explicit confirmation of those terms for the same region. On mismatch pause, have the owner check the console selection and repeat the check. Never infer the console selection from a CLI default or an earlier session.
 
 ## After SSH verification
 

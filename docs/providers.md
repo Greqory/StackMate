@@ -2,7 +2,19 @@
 
 The offline questionnaire needs no account. When an account is relevant, offer one choice: “I can check the connection using the provider's official tool, or you can confirm it in your dashboard. Which do you prefer?” Skip Cloudflare for private-only setups without a Cloudflare requirement.
 
-Use a trusted personal workstation. The owner confirms which account is intended and handles the provider's browser prompt privately. Never send login URLs, codes, terminal output, account details or keys to the agent. Never replace an existing named profile. If a profile is missing, ambiguous or unrelated, pause. The dashboard path remains available. No provider check records answers or authorizes a purchase, DNS change or deployment.
+Use a trusted personal workstation. The owner confirms which account is intended and handles the provider's browser prompt privately. Never send login URLs, codes, terminal output, account details or keys to the agent. Never replace an existing named profile. If a profile is missing, ambiguous or unrelated, pause. The dashboard path remains available. No check authorizes a purchase, DNS change or deployment.
+
+## Assisted onboarding
+
+Both commands are optional. They run only at the matching pending question. The `provider` commands below still work independently and never record answers. Use one session at a time.
+
+**Does Cloudflare already host your domain?** If you own the domain and your existing `stackmate` profile already permits reading the zone, run `python3 -E -s -B stackmate.py assist cloudflare` and type the exact zone privately. StackMate sends a [filtered lookup](https://developers.cloudflare.com/cf/get-started/resources/) to Cloudflare. Only one exact full, active, unpaused match qualifies. No DNS records are requested. The domain is visible to the provider CLI as a process argument. StackMate does not store it. Skip the lookup if this is inappropriate on a shared device. The minimal login scopes below may be insufficient; in that case use the dashboard without expanding permissions.
+
+With permission to save the answer, add `--record-zone` to the same command. This stores only `active-zone` and advances to the mail question. `back` undoes that local answer immediately afterward. Without the flag even a match is read-only. A missing result never means the owner lacks an account. Reconfirm the intended domain before configuring any public route; this check does not bind a hostname to the plan.
+
+**Is the correct Oracle region selected?** At the region question use `python3 -E -s -B stackmate.py assist oracle --selected-region eu-frankfurt-1`, substituting the actual identifier displayed in the console. StackMate compares your supplied identifier with the single ready home region returned by OCI. It cannot see the browser. A mismatch pauses the check; no answer is saved. If it matches, confirm the current Always Free terms separately before proceeding. Billing, remaining quota, capacity and recovery remain owner decisions.
+
+Both commands accept `--temporary` as described below. Live tenant results remain unverified. The zone command was dry-run checked against `cf` 1.2.0; response handling is covered by synthetic tests.
 
 ## Cloudflare
 
