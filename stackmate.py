@@ -242,6 +242,8 @@ def oracle(path, action, choice=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command')
+    import updates
+    updates.parser(commands)
     commands.add_parser('policy').add_argument('action')
     commands.add_parser('plan-files', help='Write a fresh Oracle OpenTofu workspace').add_argument('directory')
     preview = commands.add_parser('cloud-plan', help='Preview a new Oracle VM; no apply')
@@ -287,7 +289,9 @@ if __name__ == '__main__':
     try:
         path = Path.home() / '.stackmate' / 'state.json'
         policy.authorize(args)
-        if args.command == 'policy':
+        if args.command == 'update':
+            updates.run(path.parent, args)
+        elif args.command == 'policy':
             print(policy.decision(args.action))
         elif args.command in ('plan-files', 'cloud-plan'):
             import cloudplan

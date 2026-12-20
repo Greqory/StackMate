@@ -2,6 +2,7 @@
 
 ## Route the request first
 
+- “Update StackMate” / “StackMate aktualisieren” or rollback: use [managed updates](docs/updates.md). Start with a preview, review release notes, explain the impact and obtain separate approval for the exact switch. For a requested rollback check the previous pin locally and ask before switching. Never redeploy a server or change apps as part of a CLI update.
 - “Let's fucking go”, “Start StackMate”, “Los geht's”, “Continue” or equivalent: start or resume onboarding below. Never interpret enthusiasm as deployment permission. If the user is developing StackMate, follow their development request instead.
 - “Wartung” / “Maintenance” or “Security Check” / “Sicherheitscheck”: switch directly to [read-only checks](docs/checks.md). Do not start onboarding, ask setup questions or perform repairs. Give one plain-language assessment and one next action.
 - Work only in this repository, its dedicated local state and the exact target the owner has identified. Do not search the computer for servers, keys, credentials, browser profiles, previous conversations or unrelated projects. If the intended installation is uncertain, stop and ask. Never infer consent from an existing file or session.

@@ -2,7 +2,7 @@
 RULES = {
     'local': ('preflight', 'discover', 'intent', 'summary', 'plan-files', 'bundle'),
     'ask': ('provider', 'download', 'cloud-plan', 'transfer', 'install', 'start', 'monitor'),
-    'explicit': ('public-route', 'admin-socket', 'downtime', 'restore', 'access-change'),
+    'explicit': ('public-route', 'admin-socket', 'downtime', 'restore', 'access-change', 'update', 'rollback'),
     'owner-only': ('payment', 'login', 'cloud-apply', 'dns-change', 'delete', 'permission-grant'),
 }
 

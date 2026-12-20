@@ -8,7 +8,7 @@ Run `python3 -E -s -B stackmate.py preflight` locally. It checks the OS, Python,
 | --- | --- |
 | `local` | Explain, summarize, inspect available tools or generate requested local artifacts. Respect storage permissions. |
 | `ask` | Request scoped permission before provider reads, downloads, provider planning, uploads, installation, starting apps or enabling monitoring. |
-| `explicit` | Confirm the exact change and rollback for public access, host-admin control, downtime, SSH changes or recovery. |
+| `explicit` | Confirm the exact change and rollback for public access, host-admin control, downtime, SSH changes, recovery, managed updates or rollback. |
 | `owner-only` | The owner handles sign-in, permission grants, spending, applying cloud changes, DNS edits and deletion privately. |
 | `blocked` | Stop and clarify the missing rule or evidence. |
 
