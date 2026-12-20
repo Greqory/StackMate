@@ -11,7 +11,8 @@ import time
 
 FILES = ('compose.json', 'owners.json', 'ops.py', 'review.py', 'host.sh', 'VERSION',
          'stackmate@.service', 'stackmate@backup.timer', 'stackmate@check.timer',
-         'stackmate@doctor.timer', 'AGENTS.md', 'OPERATIONS.md', 'clients.py', 'CLIENTS.md')
+         'stackmate@doctor.timer', 'AGENTS.md', 'OPERATIONS.md', 'clients.py', 'CLIENTS.md',
+         'success.py', 'preferences.json', 'FIRST-STEPS.md')
 
 
 def fingerprint(directory):

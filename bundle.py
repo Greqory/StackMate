@@ -108,16 +108,18 @@ def render(a, directory, apps, hook):
     if source == dst or source in dst.parents:
         raise ValueError('Choose a new directory outside the repository.')
     dst.mkdir(mode=0o700, parents=True, exist_ok=False)
-    files = {'owners.json': owners, 'compose.json': compose}
+    preferences = {k: a[k] for k in ('mode', 'goal', 'usage', 'budget', 'channel', 'backup') if k in a}
+    files = {'owners.json': owners, 'compose.json': compose, 'preferences.json': preferences}
     if route:
         files['route.yml'] = route  # JSON is valid YAML; Traefik selects its parser by suffix.
     for name, data in files.items():
         (dst / name).write_text(json.dumps(data, indent=2) + '\n')
-    for name in ('host.sh', 'ops.py', 'review.py', 'clients.py', 'stackmate@.service', 'stackmate@backup.timer',
+    for name in ('host.sh', 'ops.py', 'review.py', 'clients.py', 'success.py', 'stackmate@.service', 'stackmate@backup.timer',
                  'stackmate@doctor.timer', 'stackmate@check.timer', 'AGENTS.md'):
         shutil.copyfile(source / 'server' / name, dst / name)
     shutil.copyfile(source / 'docs' / 'operations.md', dst / 'OPERATIONS.md')
     shutil.copyfile(source / 'docs' / 'clients.md', dst / 'CLIENTS.md')
+    shutil.copyfile(source / 'docs' / 'first-steps.md', dst / 'FIRST-STEPS.md')
     if 'n8n' in compose['services']:
         shutil.copyfile(source / 'examples' / 'monthly-budget.json', dst / 'monthly-budget.json')
     shutil.copyfile(source / 'VERSION', dst / 'VERSION')

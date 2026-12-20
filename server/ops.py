@@ -13,6 +13,11 @@ import time
 import urllib.parse
 import urllib.request
 
+if __package__:
+    from . import success
+else:
+    import success
+
 ROOT = Path('/opt/stackmate')
 CONFIG = Path('/etc/stackmate')
 COMPOSE = ['docker', 'compose', '-f', 'compose.json']
@@ -156,9 +161,11 @@ def doctor(services):
     print('Expected containers running; disk and configured backup age checks passed.')
 
 
-def main(action):
+def main(action, task=None, show_all=False):
     services = json.loads(Path('compose.json').read_text())['services']
-    if action == 'status':
+    if action == 'success':
+        success.show(services, CONFIG, task, show_all)
+    elif action == 'status':
         print('Recorded progress only. ' + next_step(services))
     elif action in ('prepare', 'start'):
         if not services:
@@ -207,9 +214,14 @@ def main(action):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['status', 'prepare', 'start', 'doctor', 'report', 'backup', 'check',
+    parser.add_argument('action', choices=['status', 'prepare', 'start', 'doctor', 'report', 'success', 'backup', 'check',
                                            'restore-test', 'restore-copy'])
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument('--task', choices=sorted(success.TASKS))
+    selection.add_argument('--all', action='store_true')
     args = parser.parse_args()
+    if (args.task or args.all) and args.action != 'success':
+        parser.error('--task and --all are for success only.')
     os.umask(0o077)
     if os.geteuid() or Path.cwd() != ROOT or ROOT.stat().st_uid != 0:
         parser.error('Run from root-owned /opt/stackmate on the dedicated target.')
@@ -217,11 +229,11 @@ if __name__ == '__main__':
         raise KeyboardInterrupt
     signal.signal(signal.SIGTERM, interrupted)
     try:
-        if args.action in ('prepare', 'start'):
+        if args.action in ('prepare', 'start', 'success', 'report'):
             from review import verify
             verify(ROOT)
         with open('.ops.lock', 'a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            main(args.action)
+            main(args.action, args.task, args.all)
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
         sys.exit(str(exc))
