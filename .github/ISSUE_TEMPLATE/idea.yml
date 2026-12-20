@@ -1,0 +1,11 @@
+name: Suggest an improvement
+description: Request an app, a clearer explanation or another change.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What would you like to accomplish?
+      description: Describe your use case without sharing private account or server details.
+    validations:
+      required: true

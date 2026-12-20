@@ -1,0 +1,21 @@
+name: Something went wrong
+description: Tell us where StackMate got stuck. Never include secrets or personal data.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: This issue is public. Omit screenshots, raw logs, account details, hostnames and IP addresses. Report security concerns privately.
+  - type: input
+    id: version
+    attributes:
+      label: StackMate version and coding assistant
+      placeholder: v0.1.0-beta.1, Codex
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What were you trying to do, and what happened instead?
+      description: Describe the last successful step and the next action in your own words.
+    validations:
+      required: true

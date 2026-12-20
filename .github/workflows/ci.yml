@@ -1,0 +1,36 @@
+name: CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: StackMate checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install test tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends restic shellcheck
+          docker compose version
+          restic version
+      - name: Check host script and timers
+        run: |
+          shellcheck server/host.sh
+          systemd-analyze --recursive-errors=no verify server/stackmate@.service server/stackmate@*.timer
+      - name: Run tests with disposable data
+        run: python3 -B -m unittest discover -s tests -v
