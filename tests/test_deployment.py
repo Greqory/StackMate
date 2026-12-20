@@ -87,7 +87,7 @@ class Deployment(unittest.TestCase):
                 patch.object(ops, 'run') as run, patch.object(ops, 'require') as require:
             for name, gate in [('portainer', 'socket-approved'), ('hermes', 'isolation-reviewed'),
                                ('cloudflared', 'public-reviewed')]:
-                require.side_effect = [None, None, ValueError('missing')]
+                require.side_effect = [None] * 4 + [ValueError('missing')]
                 with self.assertRaises(ValueError):
                     ops.prepare({name: {}})
                 require.assert_called_with(gate)

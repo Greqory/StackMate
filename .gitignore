@@ -7,3 +7,11 @@ __pycache__/
 .stackmate/
 state.json
 *.log
+.mcp.json
+.codex/
+.playwright-mcp/
+opencode.json
+HANDOVER.md
+data/
+recovered/
+*.zip

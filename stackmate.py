@@ -166,6 +166,11 @@ def oracle(path, action, choice=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command')
+    for action in ('maintenance', 'security-check'):
+        check = commands.add_parser(action, help='Read-only assessment; no automatic changes')
+        check.add_argument('--bundle', metavar='DIRECTORY')
+        if action == 'maintenance':
+            check.add_argument('--online', action='store_true', help='Query public GitHub and Docker Hub metadata')
     for name in ('status', 'back'):
         commands.add_parser(name)
     commands.add_parser('answer').add_argument('choice')
@@ -180,7 +185,10 @@ if __name__ == '__main__':
     args = parser.parse_args()
     try:
         path = Path.home() / '.stackmate' / 'state.json'
-        if args.command == 'bundle':
+        if args.command in ('maintenance', 'security-check'):
+            import maintenance
+            raise SystemExit(maintenance.run(args))
+        elif args.command == 'bundle':
             bundle.render(load(path), args.directory, args.app, args.hook)
         elif args.command == 'oracle':
             oracle(path, args.action, getattr(args, 'choice', None))

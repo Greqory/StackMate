@@ -4,6 +4,7 @@ set -euo pipefail
 die() { echo "$1" >&2; exit 1; }
 [[ $# == 2 && $2 == --apply ]] || die 'Usage: bash host.sh packages|harden|docker|timers --apply'
 [[ $EUID == 0 && $(pwd -P) == /opt/stackmate && $(stat -c %u .) == 0 ]] || die 'Expected root-owned /opt/stackmate on the target.'
+python3 review.py verify
 # shellcheck source=/dev/null
 . /etc/os-release
 [[ $ID == ubuntu && $VERSION_ID == 24.04 && $(uname -m) == aarch64 ]] || die 'Unsupported target.'

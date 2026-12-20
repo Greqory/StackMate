@@ -10,7 +10,9 @@ systemd-analyze --recursive-errors=no verify server/stackmate@.service server/st
 
 Optional network check: `python3 check_images.py` requests only the public image names and release tags from Docker Hub. Pin changes need review. A manifest is not evidence that the container starts.
 
-## Before public release
+## During rollout and before stable release
+
+The public beta has not passed these live checks. Perform relevant ones during each actual setup, before relying on the service. Never require a second account or a desktop just to start planning.
 
 Record the release commit, platform versions, observed result and unresolved issues for each run. Use disposable fixtures only. Never attach logs with account identifiers or secrets.
 

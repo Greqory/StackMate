@@ -4,6 +4,7 @@ import re
 import shutil
 from pathlib import Path
 from oracle_phase import capacity
+from server.review import fingerprint
 
 
 # Multi-platform indexes checked for linux/arm64 on 2026-12-20.
@@ -110,8 +111,10 @@ def render(a, directory, apps, hook):
         files['route.yml'] = route  # JSON is valid YAML; Traefik selects its parser by suffix.
     for name, data in files.items():
         (dst / name).write_text(json.dumps(data, indent=2) + '\n')
-    for name in ('host.sh', 'ops.py', 'stackmate@.service', 'stackmate@backup.timer',
+    for name in ('host.sh', 'ops.py', 'review.py', 'stackmate@.service', 'stackmate@backup.timer',
                  'stackmate@doctor.timer', 'stackmate@check.timer', 'AGENTS.md'):
         shutil.copyfile(source / 'server' / name, dst / name)
     shutil.copyfile(source / 'docs' / 'operations.md', dst / 'OPERATIONS.md')
+    shutil.copyfile(source / 'VERSION', dst / 'VERSION')
+    (dst / 'manifest.json').write_text(json.dumps(fingerprint(dst), indent=2) + '\n')
     print(f'Local bundle: {dst}. Review OPERATIONS.md before any transfer. No server changed.')

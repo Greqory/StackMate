@@ -97,6 +97,8 @@ def backup_config():
 
 
 def prepare(services):
+    require('ssh-hardened')
+    require('docker-installed')
     require('recovery-tested')
     require('private-tested')
     if 'portainer' in services:
@@ -206,6 +208,9 @@ if __name__ == '__main__':
         raise KeyboardInterrupt
     signal.signal(signal.SIGTERM, interrupted)
     try:
+        if args.action in ('prepare', 'start'):
+            from review import verify
+            verify(ROOT)
         with open('.ops.lock', 'a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             main(args.action)

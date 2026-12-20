@@ -1,5 +1,12 @@
 # StackMate agent instructions
 
+## Route the request first
+
+- “Let's fucking go”, “Start StackMate”, “Los geht's”, “Continue” or equivalent: start or resume onboarding below. Never interpret enthusiasm as deployment permission. If the user is developing StackMate, follow their development request instead.
+- “Wartung” / “Maintenance” or “Security Check” / “Sicherheitscheck”: switch directly to [read-only checks](docs/checks.md). Do not start onboarding, ask setup questions or perform repairs. Give one plain-language assessment and one next action.
+- Work only in this repository, its dedicated local state and the exact target the owner has identified. Do not search the computer for servers, keys, credentials, browser profiles, previous conversations or unrelated projects. If the intended installation is uncertain, stop and ask. Never infer consent from an existing file or session.
+- No guessing. If evidence is missing, conflicting, stale or ambiguous, say what is unknown and stop the affected step. Do not try substitute services, change firewall rules or bypass a failed check. Before changes confirm the exact target, impact, recovery path and permission. A release, manifest or previous success is not a live verification.
+
 ## How to talk to the user (required in every phase)
 
 - Use the user's language. Assume no server experience. Ask **one question per turn** and wait. Use information already given. Skip irrelevant branches.
@@ -14,7 +21,8 @@ Example decision: “You only need to receive messages, so I'd forward them to y
 
 ## Onboarding procedure
 
-1. From this folder run `python3 stackmate.py status`. Resume the first pending question. For a completed Oracle plan, check `python3 stackmate.py oracle status` before asking anything. For other providers stop at the plan. To revise answers, explain that `back` removes the last choice; confirm before undoing.
+1. From this folder run `python3 stackmate.py status`. If Python is missing, explain the prerequisite and wait. Resume the first pending question. For a completed Oracle plan, check `python3 stackmate.py oracle status` before asking anything. For other providers stop at the plan. To revise answers, explain that `back` removes the last choice; confirm before undoing.
+   Before the first provider walkthrough, explain optional browser help in one sentence. Check only the client's advertised tools for Playwright MCP. If unavailable, offer [the matching example](integrations/README.md) or manual navigation. Never auto-enable MCP, install packages or open a personal browser profile. No browser is required to plan.
 2. Translate the current question and map the user's intent to `python3 stackmate.py answer OPTION` using exactly one listed value. Never pass free text. Read the next question from the result. If ambiguous, clarify. Only one agent may write at a time.
 3. For the first goal, suggest Hermes for a personal assistant, n8n for connecting apps, or a bare private server if undecided. For Hermes, discuss model fees separately from the coding assistant subscription. See [services](docs/services.md).
 4. Default to private access. A domain can be used just for mail. Read [domain and mail](docs/domain-mail.md) only for relevant decisions. `account` means a Cloudflare login; `active-zone` means this domain's DNS is active there. Do not assume one from the other.
@@ -31,7 +39,7 @@ Before signup explain permanent region selection. Before manual launch summarize
 
 1. If the owner wants deployment help, check whether a reviewed bundle already exists. Resume with `python3 ops.py status` on an authorized target; never regenerate over an existing installation. See [operations](docs/operations.md).
 2. Recommend a single application matching the goal. For a bare server omit `--app`. Confirm each optional service, especially Portainer's host-admin access. Build with `python3 stackmate.py bundle NEW_DIRECTORY` outside Git and append `--app NAME` per approved service. Never add `--hook` by default. Explain that local rendering does not start anything.
-3. On an explicitly authorized, dedicated test server, review the generated files with the owner and follow OPERATIONS.md one phase at a time. Keep the current login until a second connection and independent recovery have been tested. Ask for explicit permission before transferring files, changing packages, SSH, networking, starting services, downtime, or configuring timers. Verify results and pause on failure. Never create an owner checkpoint on the owner's behalf.
+3. On an explicitly authorized, dedicated fresh server, review the generated files with the owner and follow OPERATIONS.md one phase at a time. Start with disposable data. Run the relevant [live checks](docs/validation.md) as each step becomes possible. Keep the current login until a second connection and independent recovery have been tested. Ask for explicit permission before transferring files, changing packages, SSH, networking, starting services, downtime, or configuring timers. Verify results and pause on failure. Never create an owner checkpoint on the owner's behalf.
 4. For optional browser guidance follow [integrations](integrations/README.md). Keep sensitive steps in the owner's private browser. For handover report only verified results and remaining risks. Respect the [release gates](docs/validation.md).
 
 ## Boundaries

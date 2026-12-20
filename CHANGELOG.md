@@ -1,0 +1,9 @@
+# v0.1.0-beta.1 · First public beta
+
+Open the StackMate folder in Claude Code, OpenCode or Codex and say **“Start StackMate”**. Resume in your language, one question at a time.
+
+- Guided Oracle Always Free setup and private ARM64 server bundles.
+- Optional Playwright MCP guidance, personal apps, backups and service monitoring.
+- Say **“Maintenance”** for release and image news or **“Security check”** for a read-only configuration summary. Neither command changes your setup.
+
+**Limits:** No end-to-end Oracle, SSH, Tailscale, live container, external backup, Cloudflare or three-client validation yet. The owner handles provider actions. Start with disposable data. Run the [live checks](https://github.com/Greqory/StackMate/blob/v0.1.0-beta.1/docs/validation.md) during your rollout. Backups temporarily stop selected services. Previous experimental bundles lack the new manifest; regenerate separately and review before transfer. Never overwrite live data.
