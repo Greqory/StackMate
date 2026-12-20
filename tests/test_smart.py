@@ -53,6 +53,22 @@ class SmartTests(unittest.TestCase):
         self.assertNotIn('goal', stackmate.load(self.path))
         self.assertIn('Finish the Oracle', self.cli('bundle ignored', 2))
 
+    def test_hermes_app_is_a_recommendation_not_an_install(self):
+        self.cli('intent goal=hermes')
+        self.assertIn('Hermes app suggested', self.cli('summary'))
+        self.assertNotIn('channel', stackmate.load(self.path))
+        self.cli('intent channel=app')
+        self.assertIn('manual pairing', self.cli('summary'))
+        self.cli('intent channel=terminal')
+        self.assertNotIn('Hermes app', self.cli('summary'))
+
+    def test_library_ideas_are_advice_only(self):
+        out = self.cli('discover books articles media')
+        for item in ('Calibre-Web', 'wallabag', 'Sonarr', 'Radarr', 'Prowlarr', 'NAS'):
+            self.assertIn(item, out)
+        self.assertEqual(out.count('advice only'), 3)
+        self.assertFalse(self.path.exists())
+
     def test_conflicts_and_incompatible_preferences_are_atomic(self):
         stackmate.intent(self.path, ['budget=free'])
         before = self.path.read_bytes()

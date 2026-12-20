@@ -14,9 +14,11 @@ When the goal is unclear, offer two examples: “Would it help to find a receipt
 | Browse phone photos or share files | Immich, Nextcloud | Advice only; check available space and recovery first |
 | Plan meals or share a task board | Mealie, Vikunja | Advice only |
 | Sync notes, save links or read feeds | Syncthing, Karakeep, FreshRSS | Advice only |
+| Browse ebooks or save articles for later | Calibre-Web, wallabag | Advice only; small personal libraries may fit |
+| Organize series and movies | Sonarr, Radarr, Prowlarr | Advice only; prefer a home server or NAS for the full media stack |
 | Keep passwords privately | Vaultwarden | Advice only; recovery outside this server is essential |
 
-Locally use `python3 -E -s -B stackmate.py discover documents photos food` or choose up to three topics: `documents photos files food links tasks notes passwords news automation assistant dashboard`. Offer `interest=documents` to remember one idea. This is a bookmark, never permission to install. If an idea has no installer, explain that immediately. Offer advice, a base server or stopping here. Do not default to provisioning or silently substitute another app.
+Locally use `python3 -E -s -B stackmate.py discover books articles media` or choose up to three topics: `documents photos files food links tasks notes passwords news books articles media automation assistant dashboard`. Offer `interest=documents` to remember one idea. This is a bookmark, never permission to install. If an idea has no installer, explain that immediately. Offer advice, a base server or stopping here. Do not default to provisioning or silently substitute another app.
 
 ## Answer once
 
@@ -28,7 +30,9 @@ python3 -E -s -B stackmate.py intent goal=hermes channel=telegram domain=skip bu
 
 Private access is the recommended default for a personal Telegram assistant. Explain that Telegram and the model provider still process submitted content; the owner sets up the bot privately and restricts allowed senders. This preference does not connect Telegram. Never infer `sandbox`, account status, backups, paid services, consent, or verification from enthusiasm. Use `answer` for the next missing value. `intent` cannot set Oracle checkpoints. Existing choices cannot be overwritten silently. To correct one, explain what `back` would remove and confirm first. Change only mode or interest directly if requested.
 
-Planning vocabulary: `goal=hermes|automation|server`, `usage=sandbox|important`, `budget=free|discuss`, `host=oracle-new|oracle-existing|other|unsure`, `access=my-devices|public|unsure`, `domain=skip|explore|buy|owned`, `channel=telegram|terminal` for Hermes. Use the existing CLI choices for backup and conditional email fields. Don't assume someone needs public web access because they own a domain.
+Planning vocabulary: `goal=hermes|automation|server`, `usage=sandbox|important`, `budget=free|discuss`, `host=oracle-new|oracle-existing|other|unsure`, `access=my-devices|public|unsure`, `domain=skip|explore|buy|owned`, `channel=app|telegram|terminal` for Hermes. Use the existing CLI choices for backup and conditional email fields. Don't assume someone needs public web access because they own a domain.
+
+For personal use recommend the [official Hermes app](services.md#how-to-use-hermes) first. Explain that the connection still requires manual setup. A preference is not evidence of a working connection. Respect a named channel; never add Telegram for push notifications alone or remove an existing bot. For a quick check without a client, offer the terminal.
 
 ## Depth and handover
 

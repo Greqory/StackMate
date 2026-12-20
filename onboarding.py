@@ -18,10 +18,13 @@ IDEAS = {
     'passwords': ('Vaultwarden', 'Use Bitwarden-compatible clients with your own server.', 'Keep independent recovery access. Test a restore before migrating.'),
     'news': ('FreshRSS', 'Read your favorite sites in one chronological feed.', 'Only sites with feeds are supported.'),
     'automation': ('n8n', 'Turn an incoming event into a reminder.', 'Keep the editor private; protect external triggers.'),
-    'assistant': ('Hermes', 'Ask an assistant for a daily briefing via Telegram.', 'Model providers may charge separately.'),
+    'assistant': ('Hermes', 'Get a daily briefing in the Hermes app or an optional Telegram chat.', 'Connecting the app is manual. Model providers may charge separately.'),
+    'books': ('Calibre / Calibre-Web', 'Browse your existing Calibre ebook library from a phone or reader.', 'Start with a small library copy and avoid concurrent database writers.'),
+    'articles': ('wallabag', 'Save full articles for distraction-free reading later.', 'A small personal collection may fit the free server. Back up the database and saved assets.'),
+    'media': ('Sonarr / Radarr / Prowlarr', 'Manage series, films and indexers for a media library.', 'Prefer a home server or NAS for large libraries. Storage and playback needs exceed the default trial scope.'),
     'dashboard': ('Homepage', 'Open your private services from one start page.', 'Keep service links private.'),
 }
-PREFERENCES = {'mode': MODES, 'channel': ('telegram', 'terminal'), 'interest': tuple(IDEAS)}
+PREFERENCES = {'mode': MODES, 'channel': ('app', 'telegram', 'terminal'), 'interest': tuple(IDEAS)}
 
 
 def discover(topics):
@@ -56,8 +59,11 @@ def preflight(home):
 def summary(a, pending, oracle_pending, detail):
     mode = detail or a.get('mode', 'simple')
     goal = {'hermes': 'Hermes', 'automation': 'n8n', 'server': 'Private server'}.get(a.get('goal'), 'Undecided')
-    if a.get('channel') == 'telegram':
-        goal += ' via Telegram (owner setup required)'
+    if a.get('goal') == 'hermes':
+        goal += {'app': ' via Hermes app (manual pairing required)',
+                 'telegram': ' via Telegram (owner setup required)',
+                 'terminal': ' in the terminal',
+                 None: ' (Hermes app suggested; manual pairing required)'}[a.get('channel')]
     yield f'Plan: {goal}. Service health unverified.'
     if 'interest' in a:
         yield from discover([a['interest']])

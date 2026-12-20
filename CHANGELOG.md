@@ -1,4 +1,8 @@
-# v0.2.0-beta.1 · Smart onboarding
+# v0.2.0-beta.2 · Hermes clients and reading ideas
+
+Suggest the official Hermes app for personal use. Telegram and terminal preferences remain available. Pairing is manual. Discover Calibre-Web, wallabag and home media management as advice-only options.
+
+## v0.2.0-beta.1 · Smart onboarding
 
 Start with a goal, explore app ideas or ask for simple, learning or advanced explanations. Save multiple known choices at once. Offline preflight checks local tools. Optional OpenTofu previews and one-phase Ansible runs are experimental. No live cloud provisioning or remote playbook has been tested. Provider reads, CLI downloads, Portainer and public routes now require specific approval flags. Older pinned releases remain unchanged. Do not open a new sparse plan in an older CLI.
 
