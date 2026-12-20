@@ -58,8 +58,14 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(review.review(self.path, 'maintenance', True))
 
-    def test_readme_prompt(self):
-        prompt = Path('README.md').read_text().split('```text')[1].split('```')[0]
-        for item in ['https://github.com/Greqory/StackMate', 'AGENTS.md', 'onboarding']:
-            self.assertIn(item, prompt)
-        self.assertNotRegex(prompt.lower(), r'clone|download|v\d+\.')
+    def test_readme_prompts(self):
+        blocks = Path('README.md').read_text().split('```text')[1:]
+        self.assertGreaterEqual(len(blocks), 2)
+        setup, adoption = [block.split('```')[0] for block in blocks[:2]]
+        for prompt in (setup, adoption):
+            for item in ['https://github.com/Greqory/StackMate', 'AGENTS.md', 'one question at a time']:
+                self.assertIn(item, prompt)
+            self.assertNotRegex(prompt.lower(), r'clone|download|v\d+\.')
+        self.assertIn('onboarding', setup)
+        for item in ['Existing Infrastructure Adoption', 'read-only', 'approval before connecting', 'Ask before saving']:
+            self.assertIn(item, adoption)
