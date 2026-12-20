@@ -50,6 +50,10 @@ For disposable trials, deferral is allowed. Before important data, set up an ind
 
 ## Operations and handover
 
+After initial setup use `python3 -B ops.py success` to suggest one exercise, `success --all` for recorded progress and `success --task NAME` to revisit any installed option. See FIRST-STEPS.md. Skipping an optional exercise is fine. The owner records outcomes. A restored sample file is not a full recovery drill.
+
+With permission, `python3 -B ops.py report --lang de --mode advanced --live` refreshes the private Markdown handover with a Docker and timer snapshot. Omit `--live` for recorded results only. `--lang en` is the default; omit `--mode` to use the saved preference. The owner can keep a private copy on their workstation. Reports contain no credentials or private hostnames. Never share them publicly.
+
 `bash host.sh timers --apply` enables a ten-minute doctor check. When `backup-tested` exists it also schedules daily backups at 03:00 and weekly repository checks on Sunday at 11:00 (server time; persistent timers can run immediately). Approve downtime first. Verify `systemctl list-timers 'stackmate*'` and failures after reboot. If enabled later, rerun the timers phase. Stop the specific timer before maintenance.
 
 Optionally configure an external dead-man switch: the owner stores its dedicated HTTPS ping URL in `/etc/stackmate/heartbeat` (0600). Doctor sends a GET only after its checks pass. Configure alerts for missing pings with a grace period covering backups. Test alert delivery and recovery. Without that external service, results are local only. Doctor checks container state, disk space, metadata rule and configured backup age, not workflow correctness. Review failed units privately.

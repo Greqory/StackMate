@@ -14,6 +14,6 @@ These are future projects, not supported installers. Ship only after a documente
 - App catalog with versioned manifests, ARM validation, dependency handling, installation and removal. Start with Paperless-ngx, Mealie, Syncthing and Vaultwarden after recovery testing.
 - Doctor: explain service failures and drift, separate diagnosis from approved repairs.
 - Inventory: distinguish desired, observed and unverified state with timestamps.
-- Updates: separate StackMate, OS and app migrations. Stage, back up, verify and roll back.
+- Server updates: stage OS, app and server bundle migrations independently from the [managed workstation updater](docs/updates.md). Test rollback with matching database snapshots.
 - Provider coverage: tested network provisioning, quota evidence, scoped Cloudflare changes and migration between hosts.
 - Expanded end-to-end simulations, three-client trials and native Windows/macOS compatibility testing.

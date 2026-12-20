@@ -1,4 +1,8 @@
-# v0.2.0-beta.3 · Private Hermes clients and a first n8n workflow
+# v0.3.0-beta.1 · First results, managed updates and personal handover
+
+Try one exercise per selected service, preview and approve a managed workstation update with offline rollback, and generate a German or English handover with optional local Docker and timer observations. The new server commands require a new reviewed bundle. Existing servers, app images and cloud resources remain unchanged. See [updates from older versions](docs/updates.md#coming-from-older-versions). Live deployment and device checks remain open.
+
+## v0.2.0-beta.3 · Private Hermes clients and a first n8n workflow
 
 Explicit Hermes app selections now add a loopback-only Webapp port. The target helper guides private HTTPS with Tailscale Serve and checks for required Nous sign-in. Owners pair their devices and confirm real replies and push notifications separately. n8n bundles include a manual subscription budget example and a local readiness check. See the [client guide](docs/clients.md). Live device and container tests are still pending.
 

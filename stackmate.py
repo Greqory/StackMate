@@ -252,6 +252,10 @@ if __name__ == '__main__':
     commands.add_parser('preflight', help='Local tool availability; no installation or network')
     commands.add_parser('intent', help='Save known planning choices together').add_argument('pairs', nargs='+', metavar='KEY=VALUE')
     commands.add_parser('summary').add_argument('--mode', choices=onboarding.MODES)
+    handoff = commands.add_parser('handover', help='Preview a bundle handover offline')
+    handoff.add_argument('directory')
+    handoff.add_argument('--lang', choices=['de', 'en'], default='en')
+    handoff.add_argument('--mode', choices=onboarding.MODES)
     commands.add_parser('discover').add_argument('topics', nargs='*', metavar='TOPIC')
     provider = commands.add_parser('provider', help='Check an existing dedicated login online')
     provider.add_argument('name', choices=['cloudflare', 'oracle'])
@@ -306,6 +310,11 @@ if __name__ == '__main__':
         elif args.command == 'intent':
             intent(path, args.pairs)
             run(path, 'status', None)
+        elif args.command == 'handover':
+            from server import handover, review
+            folder = Path(args.directory).expanduser()
+            review.verify(folder)
+            print(handover.render(folder, mode=args.mode, lang=args.lang), end='')
         elif args.command == 'summary':
             answers = load(path)
             pending = next((q for q in questions(answers) if q[0] not in answers), None)

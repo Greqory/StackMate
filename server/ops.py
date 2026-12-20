@@ -14,9 +14,9 @@ import urllib.parse
 import urllib.request
 
 if __package__:
-    from . import success
+    from . import handover, success
 else:
-    import success
+    import handover, success
 
 ROOT = Path('/opt/stackmate')
 CONFIG = Path('/etc/stackmate')
@@ -161,7 +161,7 @@ def doctor(services):
     print('Expected containers running; disk and configured backup age checks passed.')
 
 
-def main(action, task=None, show_all=False):
+def main(action, task=None, show_all=False, mode=None, lang='en', live=False):
     services = json.loads(Path('compose.json').read_text())['services']
     if action == 'success':
         success.show(services, CONFIG, task, show_all)
@@ -179,24 +179,9 @@ def main(action, task=None, show_all=False):
     elif action == 'doctor':
         doctor(services)
     elif action == 'report':
-        lines = ['# StackMate handover', '', 'Configured services (not a health check):']
-        for name, spec in services.items():
-            lines.append(f"- {name}: {', '.join(spec.get('ports', [])) or 'no host port'}; {spec['image']}")
-        lines.append('\nOwner checkpoints on file:')
-        for marker in ('recovery-tested', 'private-tested', 'backup-tested', 'public-reviewed'):
-            lines.append(f"- {marker}: {'recorded' if (CONFIG / marker).is_file() else 'unconfirmed'}")
-        if 'hermes' in services or 'n8n' in services:
-            lines.append('\nClient tests (owner reports only; see CLIENTS.md):')
-            tests = []
-            if services.get('hermes', {}).get('ports'):
-                tests.extend(['hermes-mobile-chat', 'hermes-desktop-chat', 'hermes-push'])
-            if 'n8n' in services:
-                tests.append('n8n-workflow')
-            for name in tests:
-                lines.append(f"- {name}: {'owner confirmed' if (CONFIG / (name + '-tested')).is_file() else 'not confirmed'}")
-        lines.append('\nSee OPERATIONS.md for recovery, monitoring and updates.')
-        lines.append('\nNext: ' + next_step(services))
-        Path('HANDOVER.md').write_text('\n'.join(lines) + '\n')
+        root = Path.cwd()
+        handover.write(root, handover.render(root, CONFIG, mode, lang, live))
+        print('Private HANDOVER.md refreshed.')
     else:
         backup_config()
         if action == 'backup':
@@ -219,7 +204,12 @@ if __name__ == '__main__':
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument('--task', choices=sorted(success.TASKS))
     selection.add_argument('--all', action='store_true')
+    parser.add_argument('--lang', choices=['de', 'en'])
+    parser.add_argument('--mode', choices=handover.MODES)
+    parser.add_argument('--live', action='store_true')
     args = parser.parse_args()
+    if (args.lang or args.mode or args.live) and args.action != 'report':
+        parser.error('Report options require report.')
     if (args.task or args.all) and args.action != 'success':
         parser.error('--task and --all are for success only.')
     os.umask(0o077)
@@ -234,6 +224,6 @@ if __name__ == '__main__':
             verify(ROOT)
         with open('.ops.lock', 'a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            main(args.action, args.task, args.all)
+            main(args.action, args.task, args.all, args.mode, args.lang or 'en', args.live)
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
         sys.exit(str(exc))

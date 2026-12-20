@@ -114,7 +114,7 @@ def render(a, directory, apps, hook):
         files['route.yml'] = route  # JSON is valid YAML; Traefik selects its parser by suffix.
     for name, data in files.items():
         (dst / name).write_text(json.dumps(data, indent=2) + '\n')
-    for name in ('host.sh', 'ops.py', 'review.py', 'clients.py', 'success.py', 'stackmate@.service', 'stackmate@backup.timer',
+    for name in ('host.sh', 'ops.py', 'review.py', 'clients.py', 'success.py', 'handover.py', 'stackmate@.service', 'stackmate@backup.timer',
                  'stackmate@doctor.timer', 'stackmate@check.timer', 'AGENTS.md'):
         shutil.copyfile(source / 'server' / name, dst / name)
     shutil.copyfile(source / 'docs' / 'operations.md', dst / 'OPERATIONS.md')

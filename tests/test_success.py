@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 import bundle
-from server import ops, review, success
+from server import handover, ops, review, success
 
 
 class SuccessTests(unittest.TestCase):
@@ -59,3 +59,38 @@ class SuccessTests(unittest.TestCase):
         Path('FIRST-STEPS.md').write_text('changed')
         with self.assertRaises(ValueError):
             review.verify(Path.cwd())
+
+    def test_preview_uses_only_selected_preferences(self):
+        with patch.object(handover, 'observe') as observe:
+            text = handover.render(Path.cwd(), lang='de')
+            observe.assert_not_called()
+        for phrase in ('Nur Vorschau', 'Nur Testdaten', 'Google Drive', 'localhost:5678', 'ungeprüft', 'Weiterleitung'):
+            self.assertIn(phrase, text)
+        self.assertNotIn('private-fixture', text)
+        self.assertNotIn('sha256:', text)
+        self.assertFalse(Path('HANDOVER.md').exists())
+        self.assertIn('sha256:', handover.render(Path.cwd(), mode='advanced'))
+
+    def test_live_state_does_not_claim_verified_app(self):
+        for name in ('private', 'recovery', 'restore-file'):
+            (self.config / (name + '-tested')).touch()
+        Path('.last-backup').touch()
+        with patch.object(handover, 'observe', return_value=(set(self.services) - {'n8n'}, {'backup': True})), \
+                patch.object(ops, 'CONFIG', self.config), redirect_stdout(io.StringIO()):
+            ops.main('report', mode='advanced', live=True)
+        text = Path('HANDOVER.md').read_text()
+        for phrase in ('missing container: n8n', 'n8n-workflow: not confirmed', 'Full restore reported: unverified',
+                       'backup: active', 'Use test data only'):
+            self.assertIn(phrase, text)
+        self.assertEqual(Path('HANDOVER.md').stat().st_mode & 0o777, 0o600)
+
+    def test_missing_docker_and_old_snapshot_stay_unverified(self):
+        for name in ('private', 'recovery', 'backup'):
+            (self.config / (name + '-tested')).touch()
+        Path('.last-backup').touch()
+        os.utime('.last-backup', (100, 100))
+        with patch.object(review, 'query', return_value=None):
+            text = handover.render(Path.cwd(), self.config, live=True)
+        self.assertIn('Check Docker availability', text)
+        self.assertIn('Use test data only', text)
+        self.assertNotIn('· not running', text)

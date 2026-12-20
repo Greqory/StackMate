@@ -17,6 +17,9 @@ Start from any folder. No Git or domain needed. When it's time to save progress,
 | --- | --- |
 | **Show me ideas** | Two or three examples for everyday life, from searchable receipts to a photo library |
 | **Keep it simple** / **Teach me** / **Advanced** | Choose how much explanation and technical detail you want |
+| **Show me my first task** | [Try one practical exercise](docs/first-steps.md) with the apps you selected |
+| **Update StackMate** | [Preview a local update](docs/updates.md) before deciding; keep an offline way back |
+| **My server** / **Übergabe** | [Personal overview](docs/handover.md) with access, results, backup evidence and next steps |
 | **Maintenance** / **Wartung** | Release news, image updates and the next useful maintenance step |
 | **Security check** | A read-only summary of confirmed settings and open checks |
 

@@ -2,6 +2,8 @@
 
 ## Route the request first
 
+- “Show me my first task” / “Erste Schritte”: after the relevant app is ready, use [first steps](docs/first-steps.md) and `python3 -B ops.py success` on the approved server. Offer one useful exercise matching the installed goal. Let the owner choose another or skip optional tasks. Never record owner confirmations yourself.
+- “My server” / “Übergabe”: use the [handover guide](docs/handover.md). Prefer the saved explanation level and the user's language. Distinguish local preview, owner-reported results and observed runtime. Summarize one priority first. Never paste raw logs, secrets or personal URLs.
 - “Update StackMate” / “StackMate aktualisieren” or rollback: use [managed updates](docs/updates.md). Start with a preview, review release notes, explain the impact and obtain separate approval for the exact switch. For a requested rollback check the previous pin locally and ask before switching. Never redeploy a server or change apps as part of a CLI update.
 - “Let's fucking go”, “Start StackMate”, “Los geht's”, “Continue” or equivalent: start or resume onboarding below. Never interpret enthusiasm as deployment permission. If the user is developing StackMate, follow their development request instead.
 - “Wartung” / “Maintenance” or “Security Check” / “Sicherheitscheck”: switch directly to [read-only checks](docs/checks.md). Do not start onboarding, ask setup questions or perform repairs. Give one plain-language assessment and one next action.
@@ -65,6 +67,7 @@ At `oci_region`, if the current region identifier is already known from the owne
 3. On an explicitly authorized, dedicated fresh server, review the generated files with the owner and follow OPERATIONS.md one phase at a time. Start with disposable data. Run the relevant [live checks](docs/validation.md) as each step becomes possible. Keep the current login until a second connection and independent recovery have been tested. Ask for explicit permission before transferring files, changing packages, SSH, networking, starting services, downtime, or configuring timers. Verify results and pause on failure. Never create an owner checkpoint on the owner's behalf.
 4. For optional browser guidance follow [integrations](integrations/README.md). Keep sensitive steps in the owner's private browser. For handover report only verified results and remaining risks. Respect the [release gates](docs/validation.md).
 5. Follow [first app tests](docs/clients.md) for Hermes Mobile, Desktop and n8n. Guide one device at a time. Owner handles sign-in, push pairing and confirmations. Never treat local readiness as a delivered message or workflow execution. Offer the n8n sample before suggesting public webhooks.
+6. Offer the goal-specific [first result](docs/first-steps.md) and finish with a [personal handover](docs/handover.md) even if optional exercises are still open. Ask for permission before live inspection or writing a report. Do not hold up handover for an unused client.
 
 ## Boundaries
 
