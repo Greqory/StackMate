@@ -1,4 +1,8 @@
-# v0.1.0-beta.5 · One Oracle default
+# v0.2.0-beta.1 · Smart onboarding
+
+Start with a goal, explore app ideas or ask for simple, learning or advanced explanations. Save multiple known choices at once. Offline preflight checks local tools. Optional OpenTofu previews and one-phase Ansible runs are experimental. No live cloud provisioning or remote playbook has been tested. Provider reads, CLI downloads, Portainer and public routes now require specific approval flags. Older pinned releases remain unchanged. Do not open a new sparse plan in an older CLI.
+
+## v0.1.0-beta.5 · One Oracle default
 
 New Oracle plans use one A1 with 2 OCPUs, 12 GB RAM and a 50 GB boot volume. No hardware menu or quota arithmetic for users. If eligibility, capacity or costs are unclear, pause. No automatic x86, smaller or paid fallback. Existing servers are unchanged.
 

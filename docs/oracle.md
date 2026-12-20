@@ -38,6 +38,8 @@ The CLI records an eligibility decision, not a live billing check. Confirm insta
 
 ## 4. Prepare the launch, then stop at review
 
+Choose one launch path. The default is the console below. If an approved subnet and trusted tools already exist, the [OpenTofu preview](automation.md) can prepare the same VM after the access check. Never launch through both paths. The cost, ownership, access and duplicate checks apply to both.
+
 Open [Create instance](https://docs.oracle.com/en-us/iaas/Content/Compute/Tasks/launchinginstance.htm) in the correct compartment. Choose the proposed VM.Standard.A1.Flex profile, an eligible Canonical Ubuntu 24.04 LTS ARM64 platform image, and a 50 GB eligible boot volume. Avoid paid images, extra storage, higher performance and paid networking. If A1 is unavailable, try another availability domain in this home region or wait. Do not substitute A2 or upgrade.
 
 For this temporary access path use a dedicated public subnet with an internet gateway, a route to it and one eligible public IPv4 address. Check **all** attached security lists and network security groups: allow inbound TCP 22 only from your current public IPv4 `/32`. Remove broad default SSH grants on dedicated resources before launch. Another restrictive rule does not override them. Do not alter shared networks. Keep web ports closed and check IPv6 separately. If the wizard cannot restrict access in advance, pause and prepare a dedicated network first.

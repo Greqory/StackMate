@@ -11,6 +11,8 @@ if __name__ == '__main__':
 
 import oracle_phase
 import bundle
+import onboarding
+import policy
 
 
 def questions(a):
@@ -58,15 +60,57 @@ def assist(path, provider, temporary=False, record_zone=False, selected_region=N
 def validate(a):
     if not isinstance(a, dict):
         raise ValueError('Invalid answers')
+    for key, options in onboarding.PREFERENCES.items():
+        if key in a and a[key] not in options:
+            raise ValueError('Unknown onboarding preference.')
+    if 'channel' in a and a.get('goal') != 'hermes':
+        raise ValueError('Select Hermes before choosing a channel.')
+    options = {key: choices.split() for key, _, choices in questions(a)}
+    if a.get('domain') in (None, 'skip'):
+        for key in ('mail', 'cloudflare', 'existing_mail'):
+            options.pop(key, None)
+    for key, value in a.items():
+        if key in onboarding.PREFERENCES or key.startswith('oci_'):
+            continue
+        if key not in options or value not in options[key]:
+            raise ValueError('Unexpected or incompatible planning answer.')
+    saved = [k for k in a if k.startswith('oci_')]
+    if not saved:
+        return
+    if not options.keys() <= a.keys() or not a['host'].startswith('oracle-'):
+        raise ValueError('Finish Oracle onboarding first.')
     seen = []
-    for key, _, choices in steps(a):
+    for key, _, choices in oracle_phase.steps(a):
         if key not in a:
             break
         if not oracle_phase.accepts(choices, a[key]):
             raise ValueError('Invalid choice for ' + key)
         seen.append(key)
-    if seen != list(a):
+    if seen != saved or list(a)[-len(saved):] != saved:
         raise ValueError('Unexpected answers or missing earlier steps')
+
+
+def intent(path, pairs):
+    """Save validated, possibly non-contiguous choices from the conversation atomically."""
+    a = load(path)
+    updates = {}
+    for pair in pairs:
+        key, sep, value = pair.partition('=')
+        if not sep or key in updates or key.startswith('oci_'):
+            raise ValueError('Use one value per preference or planning field. No provider confirmations.')
+        if key not in onboarding.PREFERENCES and key in a and a[key] != value:
+            raise ValueError('Conflicting choice. Confirm the change and revisit the previous answer first.')
+        updates[key] = value
+    combined = {**a, **updates}
+    order = [k for k in onboarding.PREFERENCES if k in combined]
+    # Retain the order in which choices were recorded so changing a display
+    # preference cannot change the answer that `back` will undo.
+    order += [k for k in a if k not in onboarding.PREFERENCES and not k.startswith('oci_')]
+    order += [k for k, _, _ in questions(combined) if k in updates and k not in a]
+    order += [k for k in a if k.startswith('oci_')]
+    if set(order) != set(combined):
+        raise ValueError('Unknown or irrelevant option. No changes saved.')
+    save(path, {key: combined[key] for key in order})
 
 
 def save(path, a):
@@ -134,7 +178,12 @@ def run(path, command, choice):
         if any(k.startswith('oci_') for k in a):
             raise ValueError('Review Oracle steps with oracle back first. This never undoes cloud changes.')
         if a:
-            a.popitem()
+            keys = [k for k in a if k not in onboarding.PREFERENCES]
+            if not keys:
+                raise ValueError('No planning answer to undo. Preferences can be changed with intent.')
+            if keys[-1] == 'goal':
+                a.pop('channel', None)
+            del a[keys[-1]]
             save(path, a)
         command = 'status'
     while True:
@@ -152,7 +201,7 @@ def run(path, command, choice):
                 raise ValueError('Expected one of: ' + options)
             command = 'status'
         else:
-            print(f'{len(a)+1}. {prompt}\n{key}: {options}')
+            print(f'{prompt}\n{key}: {options}')
             if command == 'status':
                 return
             choice = input('Choice (Enter to pause): ').strip()
@@ -193,6 +242,15 @@ def oracle(path, action, choice=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command')
+    commands.add_parser('policy').add_argument('action')
+    commands.add_parser('plan-files', help='Write a fresh Oracle OpenTofu workspace').add_argument('directory')
+    preview = commands.add_parser('cloud-plan', help='Preview a new Oracle VM; no apply')
+    preview.add_argument('directory')
+    preview.add_argument('--approve', action='append', choices=['cloud-plan'], default=[])
+    commands.add_parser('preflight', help='Local tool availability; no installation or network')
+    commands.add_parser('intent', help='Save known planning choices together').add_argument('pairs', nargs='+', metavar='KEY=VALUE')
+    commands.add_parser('summary').add_argument('--mode', choices=onboarding.MODES)
+    commands.add_parser('discover').add_argument('topics', nargs='*', metavar='TOPIC')
     provider = commands.add_parser('provider', help='Check an existing dedicated login online')
     provider.add_argument('name', choices=['cloudflare', 'oracle'])
     provider.add_argument('--temporary', action='store_true', help='Allow npx or uvx to run a pinned CLI')
@@ -202,6 +260,8 @@ if __name__ == '__main__':
     assisted.add_argument('--temporary', action='store_true', help='Allow npx or uvx to run a pinned CLI')
     assisted.add_argument('--record-zone', action='store_true', help='Save active-zone only after an exact match')
     assisted.add_argument('--selected-region', metavar='REGION', help='Compare the supplied console region with Oracle')
+    for command in (provider, assisted):
+        command.add_argument('--approve', action='append', choices=['provider', 'download'], default=[])
     for action in ('maintenance', 'security-check'):
         check = commands.add_parser(action, help='Read-only assessment; no automatic changes')
         check.add_argument('--bundle', metavar='DIRECTORY')
@@ -222,10 +282,32 @@ if __name__ == '__main__':
     export.add_argument('directory')
     export.add_argument('--app', action='append', default=[], choices=sorted(bundle.APPS))
     export.add_argument('--hook', metavar='SUBDOMAIN/SLUG')
+    export.add_argument('--approve', action='append', choices=['admin-socket', 'public-route'], default=[])
     args = parser.parse_args()
     try:
         path = Path.home() / '.stackmate' / 'state.json'
-        if args.command == 'assist':
+        policy.authorize(args)
+        if args.command == 'policy':
+            print(policy.decision(args.action))
+        elif args.command in ('plan-files', 'cloud-plan'):
+            import cloudplan
+            action = cloudplan.export if args.command == 'plan-files' else cloudplan.preview
+            action(load(path), args.directory)
+        elif args.command == 'preflight':
+            print(json.dumps(onboarding.preflight(Path.home()), indent=2))
+        elif args.command == 'discover':
+            if not set(args.topics) <= onboarding.IDEAS.keys():
+                parser.error('Choose from: ' + ', '.join(onboarding.IDEAS))
+            print(*onboarding.discover(args.topics), sep='\n')
+        elif args.command == 'intent':
+            intent(path, args.pairs)
+            run(path, 'status', None)
+        elif args.command == 'summary':
+            answers = load(path)
+            pending = next((q for q in questions(answers) if q[0] not in answers), None)
+            cloud = next((q for q in steps(answers) if q[0] not in answers), None)
+            print(*onboarding.summary(answers, pending, cloud, args.mode), sep='\n')
+        elif args.command == 'assist':
             ok, message = assist(path, args.name, args.temporary, args.record_zone, args.selected_region)
             print(message)
             raise SystemExit(0 if ok else 2)

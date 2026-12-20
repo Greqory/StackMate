@@ -1,5 +1,7 @@
 # Optional provider checks
 
+**Since 0.2:** the examples below name the check. Append `--approve provider` only after permission for the specific request. A temporary package download additionally requires `--temporary --approve download`. These flags are for StackMate commands, never the provider CLI. See [decision rules](decisions.md).
+
 The offline questionnaire needs no account. When an account is relevant, offer one choice: “I can check the connection using the provider's official tool, or you can confirm it in your dashboard. Which do you prefer?” Skip Cloudflare for private-only setups without a Cloudflare requirement.
 
 Use a trusted personal workstation. The owner confirms which account is intended and handles the provider's browser prompt privately. Never send login URLs, codes, terminal output, account details or keys to the agent. Never replace an existing named profile. If a profile is missing, ambiguous or unrelated, pause. The dashboard path remains available. No check authorizes a purchase, DNS change or deployment.

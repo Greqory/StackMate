@@ -18,16 +18,21 @@ After initial setup planning works offline. [Provider checks](providers.md) are 
 | Command after `python3 stackmate.py` | Result |
 | --- | --- |
 | `status` | Next onboarding question or plan |
+| `preflight` | Local capabilities without network requests |
+| `intent goal=hermes mode=learn budget=free` | Save several stated choices, skipping answered questions |
+| `discover documents photos food` | Browse app ideas without installing anything |
+| `summary --mode advanced` | Technical summary for this turn |
+| `policy public-route` | Show which approval is required |
 | `answer hermes` | Example: choose the assistant as your first goal |
 | `back` | Revisit the last local answer |
 | `oracle status` | Begin or resume the [Oracle walkthrough](oracle.md) |
 | `oracle answer VALUE` | Record a verified answer for the fixed 2 OCPU / 12 GB ARM server |
 | `oracle back` | Revisit the last Oracle answer; cloud resources are unchanged |
-| `assist cloudflare` | Check one existing domain at the Cloudflare question; optional `--record-zone` saves the status |
-| `assist oracle --selected-region REGION` | Compare the console selection with the home region at the Oracle region question |
+| `assist cloudflare --approve provider` | After consent, check one existing domain; optional `--record-zone` saves the status |
+| `assist oracle --selected-region REGION --approve provider` | After consent, compare selected and home regions |
 | `bundle ~/stackmate-trial --app hermes --app kuma` | Create a new local directory after confirmed SSH login |
 
-Use a new directory outside the repository. Omit apps for a base host. Other choices: `n8n`, `homepage`, `beszel`, `portainer`. Portainer has administrator-level host access. Only an explicitly approved public n8n plan with an active zone supports `--hook hooks.example.org/inbox` for a single POST route. No cloud changes happen during generation.
+Use a new directory outside the repository. Omit apps for a base host. Other choices: `n8n`, `homepage`, `beszel`, `portainer`. Portainer has administrator-level host access and requires `--approve admin-socket`. Only an explicitly approved public n8n plan with an active zone supports `--hook hooks.example.org/inbox --approve public-route` for a single POST route. No cloud changes happen during generation. See [decision rules](decisions.md) and [optional automation](automation.md).
 
 Review [operations](operations.md) before transfer. On the authorized host, `python3 ops.py status` reads recorded milestones. Recheck actual state after interruptions. Stop before real data until independent recovery works.
 

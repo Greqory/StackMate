@@ -1,0 +1,49 @@
+---
+- name: Run one reviewed StackMate phase on one verified host
+  hosts: stackmate
+  gather_facts: false
+  any_errors_fatal: true
+  vars:
+    phase: status
+  tasks:
+    - name: Require one SSH target and explicit approval for changes
+      ansible.builtin.assert:
+        that:
+          - groups.get('stackmate', []) | length == 1
+          - ansible_connection | default('ssh') == 'ssh'
+          - phase in ['status', 'packages', 'harden', 'docker', 'timers']
+          - phase == 'status' or ansible_check_mode or approved_phase | default('') == phase
+          - phase == 'status' or ansible_check_mode or approved_target | default('') == inventory_hostname
+    - name: Verify the reviewed bundle
+      become: true
+      ansible.builtin.command:
+        argv: [python3, -B, review.py, verify]
+        chdir: /opt/stackmate
+      changed_when: false
+      check_mode: false
+    - name: Read SSH connection details from the current login before sudo
+      ansible.builtin.command: printenv SSH_CONNECTION
+      register: current_ssh
+      changed_when: false
+      check_mode: false
+      no_log: true
+      when: phase != 'status'
+    - name: Execute the approved host phase using existing safeguards
+      become: true
+      environment:
+        SSH_CONNECTION: "{{ current_ssh.stdout }}"
+      ansible.builtin.command:
+        argv: [bash, host.sh, "{{ phase }}", --apply]
+        chdir: /opt/stackmate
+      when: phase != 'status' and not ansible_check_mode
+    - name: Report recorded progress
+      become: true
+      ansible.builtin.command:
+        argv: [python3, -B, ops.py, status]
+        chdir: /opt/stackmate
+      changed_when: false
+      register: progress
+      when: not ansible_check_mode
+    - name: Show next step
+      ansible.builtin.debug:
+        msg: "{{ progress.stdout | default('Check mode only. No phases applied.') }}"

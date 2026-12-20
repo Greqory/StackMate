@@ -15,3 +15,8 @@ HANDOVER.md
 data/
 recovered/
 *.zip
+.terraform/
+*.tfvars*
+*.tfplan
+*.tfstate*
+inventory.ini
