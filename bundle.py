@@ -4,10 +4,11 @@ import re
 import shutil
 from pathlib import Path
 from oracle_phase import capacity
+import vps_phase
 from server.review import fingerprint
 
 
-# Multi-platform indexes checked for linux/arm64 on 2026-12-20.
+# Multi-platform indexes checked for linux/arm64 and linux/amd64 on 2026-12-21.
 IMAGES = {
     'portainer': ('portainer/portainer-ce', 'lts', '5f54937b7cd8db38d917f529153ad77bdd79752fc6beef9b34b45c6ef305ab9f'),
     'kuma': ('louislam/uptime-kuma', '2', 'd4cc60d8f4f2b103425ae4206ddbb2f2cc8f01b3280c7b9f9b4f1a5dc9eb279e'),
@@ -32,16 +33,23 @@ APPS = {
 
 def service(name, memory):
     image, _, digest = IMAGES[name]
-    return {'image': f'{image}@sha256:{digest}', 'platform': 'linux/arm64',
+    return {'image': f'{image}@sha256:{digest}',
             'restart': 'unless-stopped', 'mem_limit': f'{memory}m', 'pids_limit': 384,
             'security_opt': ['no-new-privileges:true'], 'stop_grace_period': '60s',
             'networks': [name], 'logging': {'driver': 'local', 'options': {
                 'max-size': '10m', 'max-file': '3'}}}
 
 
-def build(a, apps, hook=None):
+def target(a):
+    if a.get('host') in vps_phase.HOSTS:
+        return vps_phase.target(a)
     if a.get('oci_login') != 'verified':
         raise ValueError('Finish the Oracle SSH check before preparing a deployment.')
+    return 'arm64', capacity(a) * 6144
+
+
+def build(a, apps, hook=None):
+    arch, ram = target(a)
     if not set(apps) <= APPS.keys():
         raise ValueError('Unknown application')
     services, owners = {}, {}
@@ -94,8 +102,10 @@ def build(a, apps, hook=None):
         route = {'http': {'routers': {'hook': {'entryPoints': ['hooks'], 'service': 'n8n',
                  'rule': f'Host(`{host}`) && Path(`/webhook/{slug}`) && Method(`POST`)'}},
                  'services': {'n8n': {'loadBalancer': {'servers': [{'url': 'http://n8n:5678'}]}}}}}
+    for spec in services.values():
+        spec['platform'] = 'linux/' + arch
     memory = sum(int(s['mem_limit'][:-1]) for s in services.values())
-    if memory > capacity(a) * 6144 - 2048:
+    if memory > ram - 2048:
         raise ValueError('Insufficient memory reserve. Select fewer applications.')
     networks = sorted({net for s in services.values() for net in s['networks']})
     return {'name': 'stackmate', 'services': services, 'networks': {n: {} for n in networks}}, owners, route
@@ -109,6 +119,7 @@ def render(a, directory, apps, hook):
         raise ValueError('Choose a new directory outside the repository.')
     dst.mkdir(mode=0o700, parents=True, exist_ok=False)
     preferences = {k: a[k] for k in ('mode', 'goal', 'usage', 'budget', 'channel', 'backup') if k in a}
+    preferences['architecture'] = target(a)[0]
     files = {'owners.json': owners, 'compose.json': compose, 'preferences.json': preferences}
     if route:
         files['route.yml'] = route  # JSON is valid YAML; Traefik selects its parser by suffix.

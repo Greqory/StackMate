@@ -1,10 +1,10 @@
 # Choose the first useful service
 
-These are experimental options. Check each release for ARM64 support, cost, maintenance and recovery before installation. See the [operator guide](operations.md) for privileges and manual setup.
+These are experimental options. Check each release for the target architecture, cost, maintenance and recovery before installation. See the [operator guide](operations.md) for privileges and manual setup.
 
 | Role | What it gives you |
 | --- | --- |
-| Required for the first deployment | Oracle ARM with Ubuntu LTS, SSH keys, firewall, security updates, Docker Compose and Tailscale for private access. Keep a tested recovery route. |
+| Required for the first deployment | Dedicated Ubuntu 24.04 ARM64 or AMD64, SSH keys, firewall, security updates, Docker Compose and Tailscale for private access. Keep a tested recovery route. |
 | Recommended | Portainer for visual management, Beszel for resource use, an external heartbeat for outages. Compose remains the source of truth. |
 | Required for important data | External encrypted backups and a proven restore. |
 | Optional: Hermes | A personal AI assistant. Check model billing first. Keep it isolated from administrator access, host keys, backup storage and the Docker socket. |
@@ -12,7 +12,7 @@ These are experimental options. Check each release for ARM64 support, cost, main
 | Optional: Homepage | One private page linking your services. Useful once you have several. |
 | Optional: public access | Cloudflare Tunnel and Traefik for specific endpoints. Domain email alone requires no public server. |
 
-Check [Oracle's current limits](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) against actual account usage. Trial credits expire, free capacity may be unavailable and idle instances can be reclaimed. Pause if costs are unclear.
+For [OVHcloud or your own server](ovh.md), check available RAM and disk before selecting apps. For Oracle check [current limits](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) against account usage. Trial credits expire, free capacity may be unavailable and idle instances can be reclaimed. Pause if costs are unclear.
 
 ## How to use Hermes
 
@@ -24,7 +24,7 @@ Only an explicit `channel=app` with the Hermes bundle publishes the gateway on h
 
 ## Ideas for later (advice only, no installer yet)
 
-Ask what the owner actually wants to do. Offer one relevant option at a time. Check the current ARM64 build, licensing, memory, persistent storage and restore procedure before adding anything to a deployment.
+Ask what the owner actually wants to do. Offer one relevant option at a time. Check the build for the selected architecture, licensing, memory, persistent storage and restore procedure before adding anything to a deployment.
 
 | Need | Candidate | Decision to explain |
 | --- | --- | --- |

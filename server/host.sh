@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run one reviewed step at a time on a dedicated Ubuntu 24.04 ARM64 host.
+# Run one reviewed step at a time on a dedicated Ubuntu 24.04 host.
 set -euo pipefail
 die() { echo "$1" >&2; exit 1; }
 [[ $# == 2 && $2 == --apply ]] || die 'Usage: bash host.sh packages|harden|docker|timers --apply'
@@ -7,7 +7,13 @@ die() { echo "$1" >&2; exit 1; }
 python3 review.py verify
 # shellcheck source=/dev/null
 . /etc/os-release
-[[ $ID == ubuntu && $VERSION_ID == 24.04 && $(uname -m) == aarch64 ]] || die 'Unsupported target.'
+[[ $ID == ubuntu && $VERSION_ID == 24.04 ]] || die 'Unsupported target.'
+arch=$(dpkg --print-architecture)
+case "$(uname -m):$arch" in
+    aarch64:arm64|x86_64:amd64) ;;
+    *) die 'Unsupported architecture.' ;;
+esac
+[[ $arch == "$(python3 -c 'import json; print(json.load(open("preferences.json"))["architecture"])')" ]] || die 'Wrong bundle architecture.'
 umask 022
 
 keyring() {
@@ -54,7 +60,7 @@ harden)
     printf '%s\n' 'APT::Periodic::Update-Package-Lists "1";' 'APT::Periodic::Unattended-Upgrade "1";' >/etc/apt/apt.conf.d/52stackmate
     systemctl enable --now apt-daily.timer apt-daily-upgrade.timer
     touch /etc/stackmate/ssh-hardened
-    echo 'Test another private login before removing temporary OCI SSH ingress. This script never changes OCI rules.'
+    echo 'Test another private login before restricting public SSH. This script never changes provider rules.'
     ;;
 docker)
     private_login
@@ -62,7 +68,7 @@ docker)
         die 'Existing Docker installation detected. Review separately.'
     fi
     keyring https://download.docker.com/linux/ubuntu/gpg 1500c1f56fa9e26b9b8f42452a553675796ade0807cdce11975eb98170b3a570 /usr/share/keyrings/stackmate-docker.asc
-    echo 'deb [arch=arm64 signed-by=/usr/share/keyrings/stackmate-docker.asc] https://download.docker.com/linux/ubuntu noble stable' >/etc/apt/sources.list.d/stackmate-docker.list
+    echo "deb [arch=$arch signed-by=/usr/share/keyrings/stackmate-docker.asc] https://download.docker.com/linux/ubuntu noble stable" >/etc/apt/sources.list.d/stackmate-docker.list
     apt-get update
     apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin iptables
     systemctl enable --now docker

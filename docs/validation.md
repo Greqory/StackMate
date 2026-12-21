@@ -8,7 +8,7 @@ shellcheck server/host.sh
 systemd-analyze --recursive-errors=no verify server/stackmate@.service server/stackmate@*.timer
 ```
 
-Optional network check: `python3 check_images.py` requests only the public image names and release tags from Docker Hub. Pin changes need review. A manifest is not evidence that the container starts.
+Optional network check: `python3 check_images.py` checks Docker Hub release tags against pinned indexes and requires Linux AMD64 and ARM64 manifests. Pin changes need review. A manifest is not evidence that the container starts.
 
 Optional automation checks: use an isolated copy of `automation/oracle` including the lock file. Run `tofu init -backend=false -lockfile=readonly` (downloads the pinned provider), `tofu validate` and `tofu test` with the mock provider. No credentials required. From the repository root run `ansible-playbook -i automation/example.ini automation/host.yml --syntax-check`. Never run a real play against the example address.
 
@@ -17,6 +17,10 @@ Optional automation checks: use an isolated copy of `automation/oracle` includin
 The public beta has not passed these live checks. Perform relevant ones during each actual setup, before relying on the service. Never require a second account or a desktop just to start planning.
 
 Record the release commit, platform versions, observed result and unresolved issues for each run. Use disposable fixtures only. Never attach logs with account identifiers or secrets.
+
+- [ ] Check the GitHub prompt on fresh and pinned copies. Require a compatible published release for VPS setup; verify a capacity switch preserves the old local plan.
+- [ ] With owner approval only, validate the [OVHcloud walkthrough](ovh.md) against the live cart, terms, available locations, image and SSH key options. Check interrupted orders without resubmitting. Verify delivery, console fingerprint, recovery and key-only access on Ubuntu 24.04 x86_64.
+- [ ] On a fresh AMD64 host verify actual RAM and disk under load, Tailscale reconnect, SSH hardening, firewall, Docker packages, selected app functionality and restore. Repeat on a fresh existing host. No provider order in CI.
 
 - [ ] With Claude Code, OpenCode and Codex separately: start in the owner's language, verify one question per turn, pause, switch clients and resume. Test optional isolated browser guidance without entering private fields.
 - [ ] On a real eligible account verify home region and quotas, no trial-credit dependence, no duplicate resources, final billing estimate and actual billing after testing. Test the no-capacity and unclear-cost stops with fixtures only.

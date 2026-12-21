@@ -38,7 +38,7 @@ def next_step(services):
     for marker, step in [('packages-installed', 'Review the packages phase.'),
                          ('recovery-tested', 'Verify independent recovery and private SSH.'),
                          ('ssh-hardened', 'Review hardening from the private login.'),
-                         ('private-tested', 'Verify a fresh private login and review OCI ingress.'),
+                         ('private-tested', 'Verify a fresh private login and review public SSH access.'),
                          ('docker-installed', 'Review Docker installation.')]:
         if not (CONFIG / marker).is_file():
             return step

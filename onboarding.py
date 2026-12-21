@@ -56,7 +56,7 @@ def preflight(home):
             'ansible_controller': 'use WSL or Linux' if system == 'Windows' else 'check tool availability'}
 
 
-def summary(a, pending, oracle_pending, detail):
+def summary(a, pending, provider_pending, detail):
     mode = detail or a.get('mode', 'simple')
     goal = {'hermes': 'Hermes', 'automation': 'n8n', 'server': 'Private server'}.get(a.get('goal'), 'Undecided')
     if a.get('goal') == 'hermes':
@@ -65,6 +65,10 @@ def summary(a, pending, oracle_pending, detail):
                  'terminal': ' in the terminal',
                  None: ' (Hermes app suggested; manual pairing required)'}[a.get('channel')]
     yield f'Plan: {goal}. Service health unverified.'
+    if a.get('host') == 'ovh':
+        yield 'OVHcloud ' + a.get('ovh_plan', 'VPS').upper() + ': paid, owner orders manually. Check order history before continuing.'
+    elif a.get('host') == 'existing':
+        yield 'Existing server. Deploy only on a fresh dedicated host.'
     if 'interest' in a:
         yield from discover([a['interest']])
     if a.get('usage') == 'important':
@@ -84,20 +88,23 @@ def summary(a, pending, oracle_pending, detail):
     if mode == 'advanced':
         yield 'Recorded choices: ' + ', '.join(f'{k}={v}' for k, v in a.items() if k not in PREFERENCES)
         if a.get('host', '').startswith('oracle-') and 'oci_cpu' not in a:
-            from oracle_phase import PROFILE
-            yield 'Target subject to verification: ' + PROFILE
+            from oracle_phase import profile
+            yield 'Target subject to verification: ' + profile(a)
         yield 'Planned: Tailscale, key-only SSH, Compose on loopback. No independent runtime verification.'
     if pending:
         yield 'Next: ' + pending[1]
+    elif a['host'] in ('ovh', 'existing'):
+        import vps_phase
+        yield 'Next: ' + provider_pending[1] if provider_pending else vps_phase.outcome(a)
     elif not a['host'].startswith('oracle-'):
         yield 'Pause: choose a supported host before deployment.'
-    elif oracle_pending:
-        yield 'Next: ' + (oracle_pending[1] if mode != 'simple' else {
+    elif provider_pending:
+        yield 'Next: ' + (provider_pending[1] if mode != 'simple' else {
             'oci_signup': 'Confirm the permanent location of your server before signup.',
             'oci_region': 'Check the home region and current free allowance.',
             'oci_shape': 'Confirm the standard server is available for free.',
             'oci_launch': 'Review the existing launch status before doing anything else.',
-        }.get(oracle_pending[0], oracle_pending[1]))
+        }.get(provider_pending[0], provider_pending[1]))
     else:
         import oracle_phase
         yield oracle_phase.outcome(a)

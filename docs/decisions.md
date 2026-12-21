@@ -14,4 +14,6 @@ Run `python3 -E -s -B stackmate.py preflight` locally. It checks the OS, Python,
 
 CLI gates: add `--approve provider` to `provider` and `assist` after consent. `--temporary` additionally needs `--approve download`. Cloud previews need `--approve cloud-plan`. For `bundle`, `--hook` needs `--approve public-route` and `--app portainer` needs `--approve admin-socket`. A flag records intent for this command only. Never supply it before permission. It is not proof of identity. The CLI checks these named operations. Other actions rely on the agent's instructions, target-side checks and the owner's oversight. Never use a raw command to bypass a pause.
 
+`switch-host` requires `--approve switch` to archive a private copy and change the local plan. Ask separately before relaxing a free-only budget with `--discuss-costs`. Neither permits spending. For [OVHcloud](ovh.md) the owner must explicitly accept the exact summary and personally place the order. Recheck order history on resume.
+
 [Existing infrastructure](adoption.md) has three independent approvals: `inspect` for the specified Docker reads, `save` for a new local profile and `refresh` for replacing a profile's snapshot. None grants permission to change a server. Previewing an already supplied filtered snapshot needs no additional Docker access.

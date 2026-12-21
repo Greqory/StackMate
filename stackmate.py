@@ -10,16 +10,26 @@ if __name__ == '__main__':
     sys.dont_write_bytecode = True  # Managed release directories must stay unchanged.
 
 import oracle_phase
+import vps_phase
 import bundle
 import onboarding
 import policy
+
+CHECKPOINTS = ('oci_', 'ovh_', 'ssh_')
 
 
 def questions(a):
     yield 'goal', 'What would you like to try first?', 'hermes automation server'
     yield 'usage', 'Will you store important data?', 'sandbox important'
-    yield 'budget', 'Should we exclude paid options or discuss prices first?', 'free discuss'
-    yield 'host', 'Where will you run it?', 'oracle-new oracle-existing other unsure'
+    if a.get('host') == 'ovh':
+        yield 'budget', 'OVHcloud is paid. May we discuss costs? Pause or revisit the host if unsure.', 'discuss'
+    else:
+        yield 'budget', 'Should we exclude paid options or discuss prices first?', 'free discuss'
+    hosts = 'oracle-new oracle-existing existing other unsure'
+    if a.get('budget') != 'free':
+        hosts += ' ovh'
+    yield 'host', ('Where will you run it? Oracle Always Free (capacity uncertain), '
+                   'OVHcloud (paid, requires cost discussion) or your own server?'), hosts
     yield 'access', 'Who needs access to the first service?', 'my-devices public unsure'
     yield 'domain', 'Do you want a domain for a website or email?', 'skip explore buy owned'
     if a.get('domain') != 'skip':
@@ -34,6 +44,8 @@ def steps(a):
     yield from questions(a)
     if a.get('host', '').startswith('oracle-'):
         yield from oracle_phase.steps(a)
+    elif a.get('host') in vps_phase.HOSTS:
+        yield from vps_phase.steps(a)
 
 
 def assist(path, provider, temporary=False, record_zone=False, selected_region=None):
@@ -70,24 +82,32 @@ def validate(a):
         for key in ('mail', 'cloudflare', 'existing_mail'):
             options.pop(key, None)
     for key, value in a.items():
-        if key in onboarding.PREFERENCES or key.startswith('oci_'):
+        if key in onboarding.PREFERENCES or key.startswith(CHECKPOINTS):
             continue
         if key not in options or value not in options[key]:
             raise ValueError('Unexpected or incompatible planning answer.')
-    saved = [k for k in a if k.startswith('oci_')]
+    saved = [k for k in a if k.startswith(CHECKPOINTS)]
     if not saved:
         return
-    if not options.keys() <= a.keys() or not a['host'].startswith('oracle-'):
-        raise ValueError('Finish Oracle onboarding first.')
+    if not options.keys() <= a.keys():
+        raise ValueError('Finish onboarding first.')
     seen = []
-    for key, _, choices in oracle_phase.steps(a):
+    for key, _, choices in steps(a):
+        if not key.startswith(CHECKPOINTS):
+            continue
         if key not in a:
             break
-        if not oracle_phase.accepts(choices, a[key]):
+        if not accepts(key, choices, a[key]):
             raise ValueError('Invalid choice for ' + key)
         seen.append(key)
     if seen != saved or list(a)[-len(saved):] != saved:
         raise ValueError('Unexpected answers or missing earlier steps')
+
+
+def accepts(key, choices, value):
+    if key.startswith('oci_'):
+        return oracle_phase.accepts(choices, value)
+    return isinstance(value, str) and value in choices.split()
 
 
 def intent(path, pairs):
@@ -96,7 +116,7 @@ def intent(path, pairs):
     updates = {}
     for pair in pairs:
         key, sep, value = pair.partition('=')
-        if not sep or key in updates or key.startswith('oci_'):
+        if not sep or key in updates or key.startswith(CHECKPOINTS):
             raise ValueError('Use one value per preference or planning field. No provider confirmations.')
         if key not in onboarding.PREFERENCES and key in a and a[key] != value:
             raise ValueError('Conflicting choice. Confirm the change and revisit the previous answer first.')
@@ -105,9 +125,9 @@ def intent(path, pairs):
     order = [k for k in onboarding.PREFERENCES if k in combined]
     # Retain the order in which choices were recorded so changing a display
     # preference cannot change the answer that `back` will undo.
-    order += [k for k in a if k not in onboarding.PREFERENCES and not k.startswith('oci_')]
+    order += [k for k in a if k not in onboarding.PREFERENCES and not k.startswith(CHECKPOINTS)]
     order += [k for k, _, _ in questions(combined) if k in updates and k not in a]
-    order += [k for k in a if k.startswith('oci_')]
+    order += [k for k in a if k.startswith(CHECKPOINTS)]
     if set(order) != set(combined):
         raise ValueError('Unknown or irrelevant option. No changes saved.')
     save(path, {key: combined[key] for key in order})
@@ -139,8 +159,10 @@ def plan(a):
                             'server': 'basic server without apps.'}[a['goal']]
     if a['host'].startswith('oracle'):
         if 'oci_cpu' not in a:
-            yield 'Oracle standard (subject to eligibility): ' + oracle_phase.PROFILE
+            yield 'Oracle target (subject to eligibility): ' + oracle_phase.profile(a)
         yield 'Continue or review Oracle setup: python3 stackmate.py oracle status'
+    elif a['host'] in vps_phase.HOSTS:
+        yield 'Continue with python3 stackmate.py vps status (docs/ovh.md).'
     else:
         yield 'Provider undecided or unsupported. Pause before provisioning.'
     yield 'Start with private Tailscale access. Keep management private.'
@@ -175,8 +197,8 @@ def plan(a):
 def run(path, command, choice):
     a = load(path)
     if command == 'back':
-        if any(k.startswith('oci_') for k in a):
-            raise ValueError('Review Oracle steps with oracle back first. This never undoes cloud changes.')
+        if any(k.startswith(CHECKPOINTS) for k in a):
+            raise ValueError('Use oracle back or vps back first. This never undoes cloud changes.')
         if a:
             keys = [k for k in a if k not in onboarding.PREFERENCES]
             if not keys:
@@ -189,7 +211,7 @@ def run(path, command, choice):
     while True:
         pending = next((q for q in questions(a) if q[0] not in a), None)
         if command == 'status':
-            print(json.dumps({k: v for k, v in a.items() if not k.startswith('oci_')}))
+            print(json.dumps({k: v for k, v in a.items() if not k.startswith(CHECKPOINTS)}))
         if pending is None:
             if command == 'answer':
                 raise ValueError('Already complete. Use back to revise.')
@@ -214,29 +236,55 @@ def run(path, command, choice):
         save(path, a)
 
 
+def switch(path, host, discuss=False):
+    a = load(path)
+    if host == 'ovh' and a.get('budget') == 'free' and not discuss:
+        raise ValueError('Free-only budget. Ask before changing it with --discuss-costs.')
+    if (a.get('host') not in ('oracle-new', 'oracle-existing', 'other', 'unsure')
+            or a.get('oci_launch') not in (None, 'unavailable') or a.get('oci_target') in ('existing', 'unsure')):
+        raise ValueError('Review existing resources first. Do not duplicate or replace a launch.')
+    updated = {k: v for k, v in a.items() if not k.startswith(CHECKPOINTS)}
+    updated['host'] = host
+    if discuss and host == 'ovh':
+        updated['budget'] = 'discuss'
+    validate(updated)
+    with tempfile.NamedTemporaryFile('w', prefix='before-provider-', dir=path.parent, delete=False) as f:
+        json.dump({'version': 1, 'answers': a}, f, indent=2)
+    save(path, updated)
+    print('Previous plan retained privately. Only local planning changed.')
+    run(path, 'status', None)
+
+
 def oracle(path, action, choice=None):
+    walkthrough(path, 'oracle', action, choice)
+
+
+def walkthrough(path, name, action, choice=None):
     a = load(path)
     if any(key not in a for key, _, _ in questions(a)):
         raise ValueError('Finish onboarding first.')
-    if a['host'] not in ('oracle-new', 'oracle-existing'):
-        raise ValueError('Oracle was not selected.')
+    phase = oracle_phase if name == 'oracle' else vps_phase
+    if a['host'] not in (('oracle-new', 'oracle-existing') if name == 'oracle' else vps_phase.HOSTS):
+        raise ValueError('Wrong walkthrough for the selected provider.')
     if action == 'back':
-        if next(reversed(a)).startswith('oci_'):
+        if next(reversed(a)) == 'ovh_order' and a['ovh_order'] == 'submitted':
+            raise ValueError('Order already submitted. Check delivery; do not order again.')
+        if next(reversed(a)).startswith(CHECKPOINTS):
             a.popitem()
             save(path, a)
         print('Local history only. Check real resources before repeating any step.')
-    pending = next((q for q in oracle_phase.steps(a) if q[0] not in a), None)
+    pending = next((q for q in phase.steps(a) if q[0] not in a), None)
     if action == 'answer':
-        if not pending or not oracle_phase.accepts(pending[2], choice):
-            raise ValueError('Use oracle status to see the current question and valid answers.')
+        if not pending or not accepts(pending[0], pending[2], choice):
+            raise ValueError(f'Use {name} status to see the current question and valid answers.')
         a[pending[0]] = choice
         save(path, a)
-        return oracle(path, 'status')
+        return walkthrough(path, name, 'status')
     if pending:
         key, prompt, options = pending
         print(prompt, f'{key}: {options}', sep='\n')
     else:
-        print(oracle_phase.outcome(a))
+        print(phase.outcome(a))
 
 
 if __name__ == '__main__':
@@ -281,14 +329,20 @@ if __name__ == '__main__':
     for name in ('status', 'back'):
         commands.add_parser(name)
     commands.add_parser('answer').add_argument('choice')
-    actions = commands.add_parser('oracle').add_subparsers(dest='action', required=True)
-    actions.add_parser('status')
-    actions.add_parser('back')
-    actions.add_parser('answer').add_argument('choice')
-    fit = actions.add_parser('fit', help='Optional offline check of verified remaining allowances')
-    fit.add_argument('cpu_hours', type=int)
-    fit.add_argument('memory_hours', type=int)
-    fit.add_argument('storage_gb', type=int)
+    change = commands.add_parser('switch-host', help='Archive a local plan and change its host only')
+    change.add_argument('host', choices=vps_phase.HOSTS)
+    change.add_argument('--approve', action='append', choices=['switch'], required=True)
+    change.add_argument('--discuss-costs', action='store_true')
+    for name in ('oracle', 'vps'):
+        actions = commands.add_parser(name).add_subparsers(dest='action', required=True)
+        actions.add_parser('status')
+        actions.add_parser('back')
+        actions.add_parser('answer').add_argument('choice')
+        if name == 'oracle':
+            fit = actions.add_parser('fit', help='Optional offline check of verified remaining allowances')
+            fit.add_argument('cpu_hours', type=int)
+            fit.add_argument('memory_hours', type=int)
+            fit.add_argument('storage_gb', type=int)
     export = commands.add_parser('bundle', help='Prepare files locally, without deploying')
     export.add_argument('directory')
     export.add_argument('--app', action='append', default=[], choices=sorted(bundle.APPS))
@@ -354,8 +408,10 @@ if __name__ == '__main__':
             if not oracle_phase.standard_fits(args.cpu_hours, args.memory_hours, args.storage_gb):
                 parser.error('PAUSED: insufficient or inconsistent remaining allowance. No substitute.')
             print('Standard profile fits supplied figures. Verify eligibility, availability and cost separately.')
-        elif args.command == 'oracle':
-            oracle(path, args.action, getattr(args, 'choice', None))
+        elif args.command == 'switch-host':
+            switch(path, args.host, args.discuss_costs)
+        elif args.command in ('oracle', 'vps'):
+            walkthrough(path, args.command, args.action, getattr(args, 'choice', None))
         else:
             run(path, args.command, getattr(args, 'choice', None))
     except (KeyboardInterrupt, EOFError):

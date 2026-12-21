@@ -3,7 +3,7 @@ RULES = {
     'local': ('preflight', 'discover', 'intent', 'summary', 'plan-files', 'bundle'),
     'ask': ('provider', 'download', 'cloud-plan', 'transfer', 'install', 'start', 'monitor'),
     'explicit': ('public-route', 'admin-socket', 'downtime', 'restore', 'access-change', 'update', 'rollback',
-                 'inspect', 'save', 'refresh'),
+                 'inspect', 'save', 'refresh', 'switch'),
     'owner-only': ('payment', 'login', 'cloud-apply', 'dns-change', 'delete', 'permission-grant'),
 }
 
@@ -22,6 +22,8 @@ def require(action, approvals):
 
 def authorize(args):
     approvals = getattr(args, 'approve', [])
+    if args.command == 'switch-host':
+        require('switch', approvals)
     if args.command == 'adopt' and args.operation != 'list':
         if args.container:
             require('inspect', approvals)

@@ -11,8 +11,10 @@ def check(name):
     try:
         with urllib.request.urlopen(url, timeout=20) as response:
             record = json.load(response)
-        if not any(entry['architecture'] == 'arm64' and entry['os'] == 'linux' for entry in record['images']):
-            return name, 'no linux/arm64 manifest'
+        linux = {entry['architecture'] for entry in record['images'] if entry['os'] == 'linux'}
+        for arch in ('arm64', 'amd64'):
+            if arch not in linux:
+                return name, f'no linux/{arch} manifest'
         if record['digest'] != 'sha256:' + digest:
             return name, 'changed; review release notes and migrations'
         return name, 'current'

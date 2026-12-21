@@ -1,4 +1,8 @@
-# v0.4.0-beta.1 · Existing infrastructure adoption
+# v0.5.0-beta.1 · Guided VPS setup
+
+Choose Oracle Always Free, [OVHcloud VPS-1 or VPS-2](docs/ovh.md), or a fresh dedicated server. Recover from A1 capacity errors without changing cloud resources. A local switch retains a private copy of the previous plan. Existing v1 plans remain readable; older clients cannot resume new VPS checkpoints. Review the [update procedure](docs/updates.md) before switching. Orders are manual. AMD64 and ARM64 share the same bundle. Real checkout, provisioning, SSH, recovery and application tests remain open.
+
+## v0.4.0-beta.1 · Existing infrastructure adoption
 
 Preview selected Docker services, optionally retain a private inventory, compare refreshed observations and use offline maintenance, configuration review and handover. Existing hosts stay under their current management. Read the [scope and approval guide](docs/adoption.md) before using the collector. Tested against a synthetic Docker socket; real host and SSH checks remain open.
 

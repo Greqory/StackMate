@@ -18,7 +18,17 @@ In the intended account and home region, inspect Compute → Instances and work 
 
 One Ampere **VM.Standard.A1.Flex with 2 OCPUs, 12 GB RAM, Ubuntu 24.04 LTS ARM64 and a 50 GB boot volume**. StackMate chooses this configuration for you. You do not need to select hardware or enter quota numbers.
 
-Oracle also lists up to two AMD E2.1.Micro instances with 1 GB each and a baseline of 1/8 OCPU each. They may suit a separate small utility. Their memory cannot be pooled and StackMate's images target ARM64. Never switch automatically or create extra machines.
+Oracle also lists AMD E2.1.Micro instances. Their memory cannot be pooled and is below this setup's requirements. Never switch automatically or create extra machines.
+
+## Out of capacity
+
+Record `unavailable` at `oci_shape` or `oci_launch` for an explicit capacity error. A timeout or unclear launch is `pending`: inspect the work request first. Free quota determines what can be free; it does not reserve hardware. The paused plan is saved. Check all relevant compartments for running or pending work before any retry or switch.
+
+Offer one useful next step. Skip options already tried. Leave the fault domain automatic, then consider another availability domain **in the same home region**. After owner approval, a smaller console-only A1 with 1 OCPU, 6 GB RAM and the same 50 GB boot volume is possible. Verify at least 744 OCPU-hours, 4,464 GB-hours and 50 GB remaining for 31 days under the same eligibility rules. `oracle fit` and OpenTofu are standard-only. Never resize an existing server.
+
+To try later, stop and resume with `oracle status`. After confirming no pending launch and getting permission, use `oracle back` one step at a time to revisit `oci_shape`. Recheck terms, usage and availability. Record `small-eligible` only for that explicitly selected, verified smaller profile. Repeat access, cost and manual launch review. Never automate retries, generate artificial load or upgrade to Pay As You Go.
+
+If capacity is exhausted, offer waiting, [paid OVHcloud](ovh.md) or an existing VPS. After explicit approval to change the **local** plan use `python3 -E -s -B stackmate.py switch-host ovh --approve switch`. If the plan was free-only, separately obtain permission to discuss costs and append `--discuss-costs`. For a fresh server use `switch-host existing --approve switch`. The command retains a private `before-provider-*` copy beside the state, keeps shared choices, and removes Oracle checkpoints only from the active plan. No cloud changes, cleanup or billing cancellation. Continue with `status`, then `vps status`.
 
 ### Eligibility check for the assistant
 

@@ -121,7 +121,7 @@ def render(root, config=None, mode=None, lang='en', live=False):
         if mode == 'advanced':
             digest = spec['image'].partition('@sha256:')[2]
             if re.fullmatch('[0-9a-f]{64}', digest) and re.fullmatch(r'\d+m', spec['mem_limit']):
-                lines.append(f"  - ARM64 · {spec['mem_limit']} · `sha256:{digest}`")
+                lines.append(f"  - {spec['platform'].split('/')[-1].upper()} · {spec['mem_limit']} · `sha256:{digest}`")
     if not services:
         lines.append(tr('Base server only. No apps selected.', 'Basisserver ohne ausgewählte Apps.'))
     lines += ['', '## ' + tr('First results', 'Erste Ergebnisse'), '']

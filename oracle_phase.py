@@ -3,6 +3,11 @@
 HOURS = 31 * 24
 LIMITS = {'oci_cpu': 1500, 'oci_memory': 9000, 'oci_disk': 200}
 PROFILE = 'VM.Standard.A1.Flex, 2 OCPUs, 12 GB RAM, Ubuntu 24.04 LTS ARM64, 50 GB boot'
+SMALL = 'VM.Standard.A1.Flex, 1 OCPU, 6 GB RAM, Ubuntu 24.04 LTS ARM64, 50 GB boot'
+
+
+def profile(a):
+    return SMALL if a.get('oci_shape') == 'small-eligible' else PROFILE
 
 
 def standard_fits(cpu, memory, disk):
@@ -23,9 +28,9 @@ def accepts(options, value):
 
 
 def capacity(a):
-    """New plans have one fixed shape. Preserve sizing of older saved plans."""
+    """Return A1 OCPUs while preserving the original sizing of legacy plans."""
     if 'oci_cpu' not in a:
-        return 2 if a.get('oci_shape') == 'eligible' else 0
+        return {'eligible': 2, 'small-eligible': 1}.get(a.get('oci_shape'), 0)
     if any(a.get(k) in (None, 'unknown') for k in LIMITS):
         return 0
     if int(a['oci_disk']) < 50:
@@ -58,9 +63,12 @@ def steps(a):
                 return
         if not capacity(a) or (capacity(a) < 2 and 'oci_shape' not in a):
             return
+    choices = 'eligible unavailable insufficient unsure'
+    if 'oci_cpu' not in a:
+        choices += ' small-eligible'
     yield 'oci_shape', (f'StackMate standard: {PROFILE}. Is this exact setup available and covered by '
-                        'the remaining Always Free allowance, without trial credits?'), 'eligible unavailable insufficient unsure'
-    if a.get('oci_shape') != 'eligible':
+                        'the remaining Always Free allowance, without trial credits? See docs/oracle.md for capacity errors.'), choices
+    if a.get('oci_shape') not in ('eligible', 'small-eligible'):
         return
     yield 'oci_access', ('Is SSH restricted to your current IP, with only your public key supplied '
                          'and a recovery route available?'), 'ready unsure'
@@ -70,7 +78,7 @@ def steps(a):
                        'credits, including storage, networking and extras?'), 'zero unclear paid'
     if a.get('oci_cost') != 'zero':
         return
-    if capacity(a) < 2 and 'oci_launch' not in a:
+    if 'oci_cpu' in a and capacity(a) < 2 and 'oci_launch' not in a:
         return
     yield 'oci_launch', ('Check for an existing launch first. After your own review and manual creation, '
                          'what is the instance status?'), 'running pending unavailable failed'
@@ -93,7 +101,10 @@ def outcome(a):
     elif a[key] == 'insufficient':
         reason = 'Remaining Always Free allowance does not cover the standard server. No smaller or paid substitute.'
     elif a[key] == 'unavailable':
-        reason = 'No A1 capacity. Check another availability domain in the same home region or try later.'
+        return ('PAUSED: Out of capacity. Free allowance does not guarantee hardware. Progress saved. '
+                'Check for pending launches first. Use automatic fault domain selection, another availability '
+                'domain in the home region, or consider 1 OCPU / 6 GB after review. Wait or switch-host '
+                'to paid OVHcloud or an existing VPS. No automatic retries or upgrades. See docs/oracle.md.')
     else:
         reason = {
             'oci_signup': 'Review the permanent home region before registering.',

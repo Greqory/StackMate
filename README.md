@@ -6,12 +6,17 @@ Set up your first private server or review the services you already run.
 
 ## 1. I want to set up my first server
 
-Want a morning briefing from Hermes or a first automation in n8n? StackMate helps you check whether Oracle Cloud's Always Free option fits and guides you through a private setup.
+Want a morning briefing from Hermes or a first automation in n8n? Choose where to run it:
+
+- [Oracle Cloud Always Free](docs/oracle.md): free within verified limits. Hardware may be unavailable.
+- [OVHcloud VPS-1 or VPS-2](docs/ovh.md): a paid budget VPS. Review the full cost before you place the order yourself.
+- [Your own VPS or server](docs/ovh.md#verify-access): use a fresh, dedicated Ubuntu 24.04 host. For a server already running services, use section 2.
 
 ```text
 I'd like to set up a private server. Please read AGENTS.md at
 https://github.com/Greqory/StackMate and start or resume onboarding.
 
+Check that the selected release supports my provider before we continue.
 Ask what I'd like to do first. If I'm unsure, show me two useful examples.
 Use my language, keep it brief and ask one question at a time.
 Recommend sensible defaults and explain any costs or risks before I decide.
@@ -19,6 +24,8 @@ Ask before installing software, accessing accounts or changing anything on a ser
 ```
 
 No domain needed. Say **“Continue”** to pick up where you left off. [How onboarding works](docs/onboarding.md) · [Try your first app](docs/clients.md)
+
+**Oracle says “Out of capacity”?** Say “Keep my plan and walk me through OVHcloud VPS-1.” This needs `v0.5.0-beta.1` or a newer compatible release. If unavailable, pause. [Check an older installation](docs/updates.md) before switching. Your Oracle resources stay untouched.
 
 <a id="2-i-already-run-a-docker-server"></a>
 
@@ -52,6 +59,6 @@ Ask before saving a private inventory on my computer.
 | **Maintenance** / **Wartung** | Review your selected setup and see what needs attention first |
 | **Security check** | A read-only summary of confirmed settings and open checks |
 
-> **Beta:** Local tools use Python 3.9+ and store progress under `~/.stackmate/`. Live Oracle deployment and remote Docker adoption still need field testing. Start with test data or a read-only preview. Never paste secrets into chat.
+> **Beta:** Local tools use Python 3.9+ and store progress under `~/.stackmate/`. Live Oracle and OVHcloud setup and remote Docker adoption still need field testing. Start with test data or a read-only preview. Never paste secrets into chat.
 
 [Onboarding](docs/onboarding.md) · [Setup](docs/start.md) · [Automation](docs/automation.md) · [Apps](docs/services.md) · [Checks](docs/checks.md) · [Backlog](BACKLOG.md) · [MIT](LICENSE)
